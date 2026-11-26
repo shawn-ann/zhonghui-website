@@ -7,7 +7,9 @@ services:
     command: sh -c "[ -x node_modules/.bin/next ] || npm ci --no-audit --no-fund; npm run dev"
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://zhonghui:zhonghui_pw@host.docker.internal:5432/zhonghui_cms
+      # 默认连接宿主机 5432；如本地 5432 被占用，可传入自定义地址，例如
+      # DATABASE_URL=postgres://zhonghui:zhonghui_pw@postgres:5432/zhonghui_cms docker compose -f docker-compose.local.yml up -d
+      DATABASE_URL: ${DATABASE_URL:-postgres://zhonghui:zhonghui_pw@host.docker.internal:5432/zhonghui_cms}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-dev-secret-change-me}
       SITE_RELEASES_DIR: /app/releases
       SITE_KEEP_RELEASES: "5"
@@ -32,7 +34,7 @@ services:
     depends_on:
       - cms
     environment:
-      DATABASE_URL: postgres://zhonghui:zhonghui_pw@host.docker.internal:5432/zhonghui_cms
+      DATABASE_URL: ${DATABASE_URL:-postgres://zhonghui:zhonghui_pw@host.docker.internal:5432/zhonghui_cms}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-dev-secret-change-me}
       SITE_RELEASES_DIR: /app/releases
       SITE_KEEP_RELEASES: "5"

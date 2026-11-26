@@ -22,11 +22,11 @@ export interface BlockMeta { type: Block['type']; label: string; defaults: () =>
 
 export const BLOCKS: Record<string, BlockMeta> = {
   banner: { type: 'banner', label: '横幅', defaults: () => ({ type: 'banner', variant: 'split' }), fields: [
+    { key: 'variant', label: '布局变体', control: 'select', options: [{ label: '左右', value: 'split' }, { label: '整图', value: 'centered' }] },
     { key: 'title', label: '标题', control: 'text' }, { key: 'sub', label: '副标题', control: 'text' },
+    { key: 'image', label: '配图', control: 'media' }, { key: 'pattern', label: '装饰图', control: 'media' },
     { key: 'titleColor', label: '标题颜色', control: 'textColor' },
     { key: 'subColor', label: '副标题颜色', control: 'textColor' },
-    { key: 'variant', label: '布局变体', control: 'select', options: [{ label: '左右', value: 'split' }, { label: '整图', value: 'centered' }] },
-    { key: 'image', label: '配图', control: 'media' }, { key: 'pattern', label: '装饰图', control: 'media' },
   ] },
   image: { type: 'image', label: '图片', defaults: () => ({ type: 'image', media: '', aspectRatio: 'auto', fit: 'cover' }), fields: [
     { key: 'media', label: '图片', control: 'media' }, { key: 'altText', label: '替代文本', control: 'text' },
@@ -35,37 +35,38 @@ export const BLOCKS: Record<string, BlockMeta> = {
     { key: 'fit', label: '填充方式', control: 'select', options: [{ label: '裁剪填充', value: 'cover' }, { label: '完整显示', value: 'contain' }] },
   ] },
   imageText: { type: 'imageText', label: '图文卡片', defaults: () => ({ type: 'imageText', media: '' }), fields: [
-    { key: 'media', label: '图片', control: 'media' }, { key: 'title', label: '标题', control: 'text' },
+    { key: 'media', label: '图片', control: 'media' },
+    { key: 'title', label: '标题', control: 'text' },
     { key: 'subtitle', label: '副标题', control: 'text' },
-    { key: 'subtitleColor', label: '副标题颜色', control: 'textColor' },
     { key: 'desc', label: '描述', control: 'textarea' },
+    { key: 'link', label: '链接', control: 'pageLink' },
+    { key: 'variant', label: '卡片样式', control: 'select', options: [{ label: '标准卡片', value: 'default' }, { label: '二维码（白框 + 背景文字）', value: 'qr' }] },
     { key: 'imageRatio', label: '图片比例', control: 'select', options: [{ label: '自动', value: 'auto' }, { label: '1:1', value: '1:1' }, { label: '4:3', value: '4:3' }, { label: '3:4', value: '3:4' }, { label: '16:9', value: '16:9' }] },
     { key: 'imageFit', label: '图片填充', control: 'select', options: [{ label: '裁剪填充', value: 'cover' }, { label: '完整显示', value: 'contain' }] },
-    { key: 'variant', label: '卡片样式', control: 'select', options: [{ label: '标准卡片', value: 'default' }, { label: '二维码（白框 + 背景文字）', value: 'qr' }] },
-    { key: 'link', label: '链接', control: 'pageLink' },
     { key: 'titleColor', label: '标题颜色', control: 'textColor' },
+    { key: 'subtitleColor', label: '副标题颜色', control: 'textColor' },
     { key: 'descColor', label: '描述颜色', control: 'textColor' },
   ] },
   iconCard: { type: 'iconCard', label: '图标卡片', defaults: () => ({ type: 'iconCard', icon: '' }), fields: [
     { key: 'icon', label: '图标', control: 'media' },
-    { key: 'iconColor', label: '图标颜色', control: 'color' },
-    { key: 'iconFrame', label: '图标边框', control: 'select', options: [{ label: '圆形边框', value: 'circle' }, { label: '无边框', value: 'none' }] },
-    { key: 'iconSize', label: '图标尺寸(px)', control: 'number' },
     { key: 'title', label: '标题', control: 'text' },
     { key: 'desc', label: '描述', control: 'textarea' },
-    { key: 'titleColor', label: '标题颜色', control: 'textColor' },
-    { key: 'descColor', label: '描述颜色', control: 'textColor' },
     { key: 'link', label: '链接', control: 'pageLink' },
+    { key: 'variant', label: '卡片样式', control: 'select', options: [{ label: '标准', value: 'default' }, { label: '紧凑', value: 'compact' }] },
+    { key: 'iconFrame', label: '图标边框', control: 'select', options: [{ label: '圆形边框', value: 'circle' }, { label: '无边框', value: 'none' }] },
+    { key: 'iconSize', label: '图标尺寸(px)', control: 'number' },
     { key: 'bgImage', label: '背景图片', control: 'media' },
     { key: 'bgColor', label: '背景颜色', control: 'color' },
-    { key: 'variant', label: '卡片样式', control: 'select', options: [{ label: '标准', value: 'default' }, { label: '紧凑', value: 'compact' }] },
+    { key: 'titleColor', label: '标题颜色', control: 'textColor' },
+    { key: 'descColor', label: '描述颜色', control: 'textColor' },
+    { key: 'iconColor', label: '图标颜色', control: 'color' },
   ] },
   richtext: { type: 'richtext', label: '富文本', defaults: () => ({ type: 'richtext', html: '' }), fields: [
     { key: 'content', label: '正文', control: 'richtext' },
   ] },
   gallery: { type: 'gallery', label: '图集', defaults: () => ({ type: 'gallery', images: [] }), fields: [
-    { key: 'columns', label: '列数', control: 'number' },
     { key: 'images', label: '图片', control: 'mediaList' },
+    { key: 'columns', label: '列数', control: 'number' },
   ] },
   slider: { type: 'slider', label: '轮播', defaults: () => ({ type: 'slider', images: [] }), fields: [
     { key: 'images', label: '轮播图片', control: 'mediaList' },
@@ -75,9 +76,9 @@ export const BLOCKS: Record<string, BlockMeta> = {
     { key: 'columns', label: '列数', control: 'number' }, { key: 'gap', label: '间距', control: 'select', options: [{ label: '紧凑', value: 'sm' }, { label: '标准', value: 'md' }, { label: '宽松', value: 'lg' }] },
     { key: 'columnRatio', label: '列宽比例', control: 'ratio' },
     { key: 'alignItems', label: '垂直对齐', control: 'select', options: [{ label: '拉伸等高', value: 'stretch' }, { label: '顶部对齐', value: 'start' }, { label: '居中', value: 'center' }, { label: '底部对齐', value: 'end' }] },
+    { key: 'padding', label: '内容内边距(px)', control: 'number' },
     { key: 'bgImage', label: '背景图片', control: 'media' },
     { key: 'bgColor', label: '背景颜色', control: 'color' },
-    { key: 'padding', label: '内容内边距(px)', control: 'number' },
   ] },
   gridRow: { type: 'gridRow', label: '行', defaults: () => ({
     type: 'gridRow', columns: 3, gap: 'md', columnRatio: '1:1:1',
@@ -90,9 +91,9 @@ export const BLOCKS: Record<string, BlockMeta> = {
   gridCell: { type: 'gridCell', label: '格子', defaults: () => ({ type: 'gridCell', children: [] }), fields: [] },
   heading: { type: 'heading', label: '标题', defaults: () => ({ type: 'heading', title: '标题' }), fields: [
     { key: 'title', label: '标题', control: 'text' }, { key: 'subtitle', label: '副标题', control: 'text' },
+    { key: 'align', label: '对齐', control: 'select', options: [{ label: '居中', value: 'center' }, { label: '左对齐', value: 'left' }] },
     { key: 'titleColor', label: '标题颜色', control: 'textColor' },
     { key: 'subtitleColor', label: '副标题颜色', control: 'textColor' },
-    { key: 'align', label: '对齐', control: 'select', options: [{ label: '居中', value: 'center' }, { label: '左对齐', value: 'left' }] },
   ] },
   infoList: { type: 'infoList', label: '信息列表', defaults: () => ({ type: 'infoList', showDots: true, titleAlign: 'left', items: [{ label: '标签', desc: '说明' }] }), fields: [
     { key: 'title', label: '标题（可选）', control: 'text' },
@@ -142,20 +143,20 @@ export const BLOCKS: Record<string, BlockMeta> = {
   ] },
   stack: { type: 'stack', label: '纵向容器', defaults: () => ({ type: 'stack', gap: 'md', children: [] }), fields: [
     { key: 'gap', label: '垂直间距', control: 'select', options: [{ label: '紧凑', value: 'sm' }, { label: '标准', value: 'md' }, { label: '宽松', value: 'lg' }] },
+    { key: 'padding', label: '内边距', control: 'number' },
     { key: 'bgImage', label: '背景图片', control: 'media' },
     { key: 'bgColor', label: '背景颜色', control: 'color' },
-    { key: 'padding', label: '内边距', control: 'number' },
   ] },
   section: { type: 'section', label: '分栏', defaults: () => ({ type: 'section', paddingY: 'md', children: [
     { type: 'heading', title: '新分栏', align: 'center', _id: newId() },
   ] }), fields: [
+    { key: 'paddingY', label: '垂直内边距', control: 'select', options: [{ label: '无', value: 'none' }, { label: '紧凑', value: 'sm' }, { label: '标准', value: 'md' }, { label: '宽松', value: 'lg' }, { label: '超宽松', value: 'xl' }, { label: '超大', value: '2xl' }] },
+    { key: 'paddingCustom', label: '自定义上下内边距', control: 'number' },
+    { key: 'contentGap', label: '子项间距', control: 'number' },
     { key: 'bgImage', label: '背景图片', control: 'media' },
     { key: 'bgColor', label: '背景颜色', control: 'color' },
     { key: 'bgGradient', label: '背景渐变', control: 'gradient' },
     { key: 'bgHeight', label: '背景高度(px)', control: 'number' },
-    { key: 'paddingY', label: '垂直内边距', control: 'select', options: [{ label: '无', value: 'none' }, { label: '紧凑', value: 'sm' }, { label: '标准', value: 'md' }, { label: '宽松', value: 'lg' }, { label: '超宽松', value: 'xl' }, { label: '超大', value: '2xl' }] },
-    { key: 'paddingCustom', label: '自定义上下内边距', control: 'number' },
-    { key: 'contentGap', label: '子项间距', control: 'number' },
   ] },
 }
 

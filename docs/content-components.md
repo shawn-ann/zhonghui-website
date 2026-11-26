@@ -147,6 +147,17 @@ heading, image, imageText, iconCard, gallery, richtext
 
 ## 4. 通用字段规则
 
+### 4.0 字段顺序原则
+
+属性面板与 Payload 后台的字段顺序统一遵循：
+
+1. **内容与必填项优先**：图片、标题、正文、条目、子内容等。
+2. **布局/行为设置其次**：布局变体、列数、比例、对齐、链接等。
+3. **可选装饰后置**：间距、背景图/背景色/渐变、文字颜色、图标颜色等。
+4. 隐藏的兼容字段始终放在最后（不参与展示）。
+
+新增字段时按此顺序插入，避免颜色、背景类字段插在内容字段中间。
+
 ### 4.1 背景与间距
 
 - 分栏背景字段：`bgImage`、`bgColor`、`bgGradient`。
@@ -209,14 +220,14 @@ heading, image, imageText, iconCard, gallery, richtext
 
 | 字段 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `bgImage` | text | 空 | 背景图 URL |
-| `bgColor` | text | 空 | 背景色 |
-| `bgGradient` | text | 空 | CSS 渐变 |
-| `bgHeight` | number | 0 | 背景带高度；0 为铺满 |
 | `paddingY` | select | `md` | none/sm/md/lg/xl/2xl |
 | `paddingCustom` | number | 0 | 自定义上下内边距，覆盖预设 |
 | `contentGap` | number | 0 | 直接子项统一间距 |
 | `children` | blocks | — | 见 3.1 |
+| `bgImage` | text | 空 | 背景图 URL |
+| `bgColor` | text | 空 | 背景色 |
+| `bgGradient` | text | 空 | CSS 渐变 |
+| `bgHeight` | number | 0 | 背景带高度；0 为铺满 |
 
 ### 5.2 网格 `grid`
 
@@ -227,9 +238,10 @@ heading, image, imageText, iconCard, gallery, richtext
 | `gap` | select | `md` | sm/md/lg |
 | `columnRatio` | text | 按列数生成 | 正整数比例，段数=列数；如 `2:3`、`1:2:1` |
 | `alignItems` | select | `stretch` | stretch/start/center/end |
+| `children` | blocks | — | 流式：内容组件；按行：`gridRow` |
+| `padding` | number | 0 | 内容内边距 |
 | `bgImage` | text | 空 | 网格背景图 |
 | `bgColor` | text | 空 | 网格背景色 |
-| `children` | blocks | — | 流式：内容组件；按行：`gridRow` |
 
 ### 5.2.1 行 `gridRow`
 
@@ -250,17 +262,17 @@ heading, image, imageText, iconCard, gallery, richtext
 
 | 字段 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `timeline` | boolean | false | 时间轴连接线 |
 | `children` | blocks | — | 仅 imageText |
+| `timeline` | boolean | false | 时间轴连接线 |
 
 ### 5.4 纵向容器 `stack`
 
 | 字段 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `gap` | select | `md` | sm/md/lg |
+| `padding` | number | 0 | 内边距 |
 | `bgImage` | text | 空 | 背景图 URL（媒体选择器写入） |
 | `bgColor` | text | 空 | 背景色 |
-| `padding` | number | 0 | 内边距 |
 | `children` | blocks | — | 见 3.4 |
 
 ### 5.5 横幅 `banner`
@@ -269,13 +281,13 @@ heading, image, imageText, iconCard, gallery, richtext
 |---|---|---|---|
 | `variant` | select | `split` | split/centered |
 | `title` / `sub` | text | 空 | 标题/副标题 |
-| `titleColor` / `subColor` | text | 空 | 文字颜色 |
 | `image` | upload | 空 | 配图 |
 | `pattern` | upload | 空 | 装饰图 |
+| `titleColor` / `subColor` | text | 空 | 文字颜色 |
 
 ### 5.6 标题 `heading`
 
-`title`、`subtitle`、`titleColor`、`subtitleColor`、`align`（center/left）。历史 `padding` 保留渲染兼容，不再出现在编辑器。
+`title`、`subtitle`、`align`（center/left）、`titleColor`、`subtitleColor`。历史 `padding` 保留渲染兼容，不再出现在编辑器。
 
 ### 5.7 图片 `image`
 
@@ -283,11 +295,11 @@ heading, image, imageText, iconCard, gallery, richtext
 
 ### 5.8 图文卡片 `imageText`
 
-`media`、`title`、`subtitle`、`subtitleColor`、`desc`、`imageRatio`、`imageFit`、`variant`、`titleColor`、`descColor`、`linkType`/`internalPage`/`caseItem`/`externalUrl`。`imageFit` 支持 `cover`（默认，裁剪填充）/ `contain`（完整显示，二维码等场景使用）。`variant` 支持 `default`（标准白卡）/ `qr`（透明卡片 + 白色二维码框 + 背景上的标题，适合深色/图片背景）。历史 `padding` 保留渲染兼容。
+`media`、`title`、`subtitle`、`desc`、`linkType`/`internalPage`/`caseItem`/`externalUrl`、`variant`、`imageRatio`、`imageFit`、`titleColor`、`subtitleColor`、`descColor`。`imageFit` 支持 `cover`（默认，裁剪填充）/ `contain`（完整显示，二维码等场景使用）。`variant` 支持 `default`（标准白卡）/ `qr`（透明卡片 + 白色二维码框 + 背景上的标题，适合深色/图片背景）。历史 `padding` 保留渲染兼容。
 
 ### 5.9 图标卡片 `iconCard`
 
-`icon`、`iconColor`、`iconFrame`、`iconSize`、`title`、`desc`、`titleColor`、`descColor`、`bgImage`、`bgColor`、`variant`、`linkType`/`internalPage`/`caseItem`/`externalUrl`。`variant` 支持 `default` / `compact`，`compact` 用于 5 列社交矩阵等紧凑场景。`iconFrame` 支持 `circle`（默认圆形边框）/ `none`（无边框）；`iconSize` 为图标像素尺寸，留空时默认 60px、compact 30px。
+`icon`、`title`、`desc`、`linkType`/`internalPage`/`caseItem`/`externalUrl`、`variant`、`iconFrame`、`iconSize`、`bgImage`、`bgColor`、`titleColor`、`descColor`、`iconColor`。`variant` 支持 `default` / `compact`，`compact` 用于 5 列社交矩阵等紧凑场景。`iconFrame` 支持 `circle`（默认圆形边框）/ `none`（无边框）；`iconSize` 为图标像素尺寸，留空时默认 60px、compact 30px。
 
 ### 5.10 信息列表 `infoList`
 

@@ -188,23 +188,6 @@ export interface Page {
   blocks?:
     | (
         | {
-            /**
-             * 背景图片 URL
-             */
-            bgImage?: string | null;
-            /**
-             * 背景颜色，如 #FFF1F6
-             */
-            bgColor?: string | null;
-            /**
-             * CSS 渐变，如 linear-gradient(...)
-             */
-            bgGradient?: string | null;
-            /**
-             * 背景带高度(px)，0/留空为铺满
-             */
-            bgHeight?: number | null;
-            bg?: string | null;
             paddingY?: ('none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl') | null;
             /**
              * 大于 0 时覆盖上方预设
@@ -219,6 +202,7 @@ export interface Page {
                   | {
                       title: string;
                       subtitle?: string | null;
+                      align?: ('center' | 'left') | null;
                       /**
                        * 标题颜色，留空沿用主题色
                        */
@@ -227,7 +211,6 @@ export interface Page {
                        * 副标题颜色，留空沿用主题色
                        */
                       subtitleColor?: string | null;
-                      align?: ('center' | 'left') | null;
                       /**
                        * 内容内边距(px)，默认0
                        */
@@ -250,6 +233,7 @@ export interface Page {
                             | {
                                 title: string;
                                 subtitle?: string | null;
+                                align?: ('center' | 'left') | null;
                                 /**
                                  * 标题颜色，留空沿用主题色
                                  */
@@ -258,7 +242,6 @@ export interface Page {
                                  * 副标题颜色，留空沿用主题色
                                  */
                                 subtitleColor?: string | null;
-                                align?: ('center' | 'left') | null;
                                 /**
                                  * 内容内边距(px)，默认0
                                  */
@@ -300,25 +283,7 @@ export interface Page {
                                 media: number | Media;
                                 title?: string | null;
                                 subtitle?: string | null;
-                                /**
-                                 * 副标题颜色，留空沿用主题色
-                                 */
-                                subtitleColor?: string | null;
                                 desc?: string | null;
-                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                /**
-                                 * 二维码等需要完整显示时选择“完整显示”
-                                 */
-                                imageFit?: ('cover' | 'contain') | null;
-                                variant?: ('default' | 'qr') | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -333,6 +298,24 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'qr') | null;
+                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                /**
+                                 * 二维码等需要完整显示时选择“完整显示”
+                                 */
+                                imageFit?: ('cover' | 'contain') | null;
+                                /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 副标题颜色，留空沿用主题色
+                                 */
+                                subtitleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
                                 bg?: string | null;
                                 alt?: boolean | null;
                                 /**
@@ -347,14 +330,6 @@ export interface Page {
                                 icon: number | Media;
                                 title?: string | null;
                                 desc?: string | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -369,6 +344,12 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'compact') | null;
+                                iconFrame?: ('circle' | 'none') | null;
+                                /**
+                                 * 图标尺寸(px)，留空沿用变体默认值
+                                 */
+                                iconSize?: number | null;
                                 /**
                                  * 卡片背景图片 URL
                                  */
@@ -378,29 +359,32 @@ export interface Page {
                                  */
                                 bgColor?: string | null;
                                 /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
+                                /**
                                  * 图标颜色，如 #E60039
                                  */
                                 iconColor?: string | null;
-                                iconFrame?: ('circle' | 'none') | null;
-                                /**
-                                 * 图标尺寸(px)，留空沿用变体默认值
-                                 */
-                                iconSize?: number | null;
-                                variant?: ('default' | 'compact') | null;
                                 id?: string | null;
                                 blockName?: string | null;
                                 blockType: 'iconCard';
                               }
                             | {
                                 gap?: ('sm' | 'md' | 'lg') | null;
+                                padding?: number | null;
                                 bgImage?: string | null;
                                 bgColor?: string | null;
-                                padding?: number | null;
                                 children?:
                                   | (
                                       | {
                                           title: string;
                                           subtitle?: string | null;
+                                          align?: ('center' | 'left') | null;
                                           /**
                                            * 标题颜色，留空沿用主题色
                                            */
@@ -409,7 +393,6 @@ export interface Page {
                                            * 副标题颜色，留空沿用主题色
                                            */
                                           subtitleColor?: string | null;
-                                          align?: ('center' | 'left') | null;
                                           /**
                                            * 内容内边距(px)，默认0
                                            */
@@ -451,25 +434,7 @@ export interface Page {
                                           media: number | Media;
                                           title?: string | null;
                                           subtitle?: string | null;
-                                          /**
-                                           * 副标题颜色，留空沿用主题色
-                                           */
-                                          subtitleColor?: string | null;
                                           desc?: string | null;
-                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                          /**
-                                           * 二维码等需要完整显示时选择“完整显示”
-                                           */
-                                          imageFit?: ('cover' | 'contain') | null;
-                                          variant?: ('default' | 'qr') | null;
-                                          /**
-                                           * 标题颜色，留空沿用主题色
-                                           */
-                                          titleColor?: string | null;
-                                          /**
-                                           * 描述颜色，留空沿用主题色
-                                           */
-                                          descColor?: string | null;
                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                           /**
                                            * 静态生成时解析为该页面的路由
@@ -484,6 +449,24 @@ export interface Page {
                                            */
                                           externalUrl?: string | null;
                                           link?: string | null;
+                                          variant?: ('default' | 'qr') | null;
+                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                          /**
+                                           * 二维码等需要完整显示时选择“完整显示”
+                                           */
+                                          imageFit?: ('cover' | 'contain') | null;
+                                          /**
+                                           * 标题颜色，留空沿用主题色
+                                           */
+                                          titleColor?: string | null;
+                                          /**
+                                           * 副标题颜色，留空沿用主题色
+                                           */
+                                          subtitleColor?: string | null;
+                                          /**
+                                           * 描述颜色，留空沿用主题色
+                                           */
+                                          descColor?: string | null;
                                           bg?: string | null;
                                           alt?: boolean | null;
                                           /**
@@ -498,14 +481,6 @@ export interface Page {
                                           icon: number | Media;
                                           title?: string | null;
                                           desc?: string | null;
-                                          /**
-                                           * 标题颜色，留空沿用主题色
-                                           */
-                                          titleColor?: string | null;
-                                          /**
-                                           * 描述颜色，留空沿用主题色
-                                           */
-                                          descColor?: string | null;
                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                           /**
                                            * 静态生成时解析为该页面的路由
@@ -520,6 +495,12 @@ export interface Page {
                                            */
                                           externalUrl?: string | null;
                                           link?: string | null;
+                                          variant?: ('default' | 'compact') | null;
+                                          iconFrame?: ('circle' | 'none') | null;
+                                          /**
+                                           * 图标尺寸(px)，留空沿用变体默认值
+                                           */
+                                          iconSize?: number | null;
                                           /**
                                            * 卡片背景图片 URL
                                            */
@@ -529,15 +510,17 @@ export interface Page {
                                            */
                                           bgColor?: string | null;
                                           /**
+                                           * 标题颜色，留空沿用主题色
+                                           */
+                                          titleColor?: string | null;
+                                          /**
+                                           * 描述颜色，留空沿用主题色
+                                           */
+                                          descColor?: string | null;
+                                          /**
                                            * 图标颜色，如 #E60039
                                            */
                                           iconColor?: string | null;
-                                          iconFrame?: ('circle' | 'none') | null;
-                                          /**
-                                           * 图标尺寸(px)，留空沿用变体默认值
-                                           */
-                                          iconSize?: number | null;
-                                          variant?: ('default' | 'compact') | null;
                                           id?: string | null;
                                           blockName?: string | null;
                                           blockType: 'iconCard';
@@ -617,6 +600,7 @@ export interface Page {
                                             | {
                                                 title: string;
                                                 subtitle?: string | null;
+                                                align?: ('center' | 'left') | null;
                                                 /**
                                                  * 标题颜色，留空沿用主题色
                                                  */
@@ -625,7 +609,6 @@ export interface Page {
                                                  * 副标题颜色，留空沿用主题色
                                                  */
                                                 subtitleColor?: string | null;
-                                                align?: ('center' | 'left') | null;
                                                 /**
                                                  * 内容内边距(px)，默认0
                                                  */
@@ -667,25 +650,7 @@ export interface Page {
                                                 media: number | Media;
                                                 title?: string | null;
                                                 subtitle?: string | null;
-                                                /**
-                                                 * 副标题颜色，留空沿用主题色
-                                                 */
-                                                subtitleColor?: string | null;
                                                 desc?: string | null;
-                                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                                /**
-                                                 * 二维码等需要完整显示时选择“完整显示”
-                                                 */
-                                                imageFit?: ('cover' | 'contain') | null;
-                                                variant?: ('default' | 'qr') | null;
-                                                /**
-                                                 * 标题颜色，留空沿用主题色
-                                                 */
-                                                titleColor?: string | null;
-                                                /**
-                                                 * 描述颜色，留空沿用主题色
-                                                 */
-                                                descColor?: string | null;
                                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                 /**
                                                  * 静态生成时解析为该页面的路由
@@ -700,6 +665,24 @@ export interface Page {
                                                  */
                                                 externalUrl?: string | null;
                                                 link?: string | null;
+                                                variant?: ('default' | 'qr') | null;
+                                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                                /**
+                                                 * 二维码等需要完整显示时选择“完整显示”
+                                                 */
+                                                imageFit?: ('cover' | 'contain') | null;
+                                                /**
+                                                 * 标题颜色，留空沿用主题色
+                                                 */
+                                                titleColor?: string | null;
+                                                /**
+                                                 * 副标题颜色，留空沿用主题色
+                                                 */
+                                                subtitleColor?: string | null;
+                                                /**
+                                                 * 描述颜色，留空沿用主题色
+                                                 */
+                                                descColor?: string | null;
                                                 bg?: string | null;
                                                 alt?: boolean | null;
                                                 /**
@@ -714,14 +697,6 @@ export interface Page {
                                                 icon: number | Media;
                                                 title?: string | null;
                                                 desc?: string | null;
-                                                /**
-                                                 * 标题颜色，留空沿用主题色
-                                                 */
-                                                titleColor?: string | null;
-                                                /**
-                                                 * 描述颜色，留空沿用主题色
-                                                 */
-                                                descColor?: string | null;
                                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                 /**
                                                  * 静态生成时解析为该页面的路由
@@ -736,6 +711,12 @@ export interface Page {
                                                  */
                                                 externalUrl?: string | null;
                                                 link?: string | null;
+                                                variant?: ('default' | 'compact') | null;
+                                                iconFrame?: ('circle' | 'none') | null;
+                                                /**
+                                                 * 图标尺寸(px)，留空沿用变体默认值
+                                                 */
+                                                iconSize?: number | null;
                                                 /**
                                                  * 卡片背景图片 URL
                                                  */
@@ -745,29 +726,32 @@ export interface Page {
                                                  */
                                                 bgColor?: string | null;
                                                 /**
+                                                 * 标题颜色，留空沿用主题色
+                                                 */
+                                                titleColor?: string | null;
+                                                /**
+                                                 * 描述颜色，留空沿用主题色
+                                                 */
+                                                descColor?: string | null;
+                                                /**
                                                  * 图标颜色，如 #E60039
                                                  */
                                                 iconColor?: string | null;
-                                                iconFrame?: ('circle' | 'none') | null;
-                                                /**
-                                                 * 图标尺寸(px)，留空沿用变体默认值
-                                                 */
-                                                iconSize?: number | null;
-                                                variant?: ('default' | 'compact') | null;
                                                 id?: string | null;
                                                 blockName?: string | null;
                                                 blockType: 'iconCard';
                                               }
                                             | {
                                                 gap?: ('sm' | 'md' | 'lg') | null;
+                                                padding?: number | null;
                                                 bgImage?: string | null;
                                                 bgColor?: string | null;
-                                                padding?: number | null;
                                                 children?:
                                                   | (
                                                       | {
                                                           title: string;
                                                           subtitle?: string | null;
+                                                          align?: ('center' | 'left') | null;
                                                           /**
                                                            * 标题颜色，留空沿用主题色
                                                            */
@@ -776,7 +760,6 @@ export interface Page {
                                                            * 副标题颜色，留空沿用主题色
                                                            */
                                                           subtitleColor?: string | null;
-                                                          align?: ('center' | 'left') | null;
                                                           /**
                                                            * 内容内边距(px)，默认0
                                                            */
@@ -819,25 +802,7 @@ export interface Page {
                                                           media: number | Media;
                                                           title?: string | null;
                                                           subtitle?: string | null;
-                                                          /**
-                                                           * 副标题颜色，留空沿用主题色
-                                                           */
-                                                          subtitleColor?: string | null;
                                                           desc?: string | null;
-                                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                                          /**
-                                                           * 二维码等需要完整显示时选择“完整显示”
-                                                           */
-                                                          imageFit?: ('cover' | 'contain') | null;
-                                                          variant?: ('default' | 'qr') | null;
-                                                          /**
-                                                           * 标题颜色，留空沿用主题色
-                                                           */
-                                                          titleColor?: string | null;
-                                                          /**
-                                                           * 描述颜色，留空沿用主题色
-                                                           */
-                                                          descColor?: string | null;
                                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                           /**
                                                            * 静态生成时解析为该页面的路由
@@ -852,6 +817,24 @@ export interface Page {
                                                            */
                                                           externalUrl?: string | null;
                                                           link?: string | null;
+                                                          variant?: ('default' | 'qr') | null;
+                                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                                          /**
+                                                           * 二维码等需要完整显示时选择“完整显示”
+                                                           */
+                                                          imageFit?: ('cover' | 'contain') | null;
+                                                          /**
+                                                           * 标题颜色，留空沿用主题色
+                                                           */
+                                                          titleColor?: string | null;
+                                                          /**
+                                                           * 副标题颜色，留空沿用主题色
+                                                           */
+                                                          subtitleColor?: string | null;
+                                                          /**
+                                                           * 描述颜色，留空沿用主题色
+                                                           */
+                                                          descColor?: string | null;
                                                           bg?: string | null;
                                                           alt?: boolean | null;
                                                           /**
@@ -866,14 +849,6 @@ export interface Page {
                                                           icon: number | Media;
                                                           title?: string | null;
                                                           desc?: string | null;
-                                                          /**
-                                                           * 标题颜色，留空沿用主题色
-                                                           */
-                                                          titleColor?: string | null;
-                                                          /**
-                                                           * 描述颜色，留空沿用主题色
-                                                           */
-                                                          descColor?: string | null;
                                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                           /**
                                                            * 静态生成时解析为该页面的路由
@@ -888,6 +863,12 @@ export interface Page {
                                                            */
                                                           externalUrl?: string | null;
                                                           link?: string | null;
+                                                          variant?: ('default' | 'compact') | null;
+                                                          iconFrame?: ('circle' | 'none') | null;
+                                                          /**
+                                                           * 图标尺寸(px)，留空沿用变体默认值
+                                                           */
+                                                          iconSize?: number | null;
                                                           /**
                                                            * 卡片背景图片 URL
                                                            */
@@ -897,15 +878,17 @@ export interface Page {
                                                            */
                                                           bgColor?: string | null;
                                                           /**
+                                                           * 标题颜色，留空沿用主题色
+                                                           */
+                                                          titleColor?: string | null;
+                                                          /**
+                                                           * 描述颜色，留空沿用主题色
+                                                           */
+                                                          descColor?: string | null;
+                                                          /**
                                                            * 图标颜色，如 #E60039
                                                            */
                                                           iconColor?: string | null;
-                                                          iconFrame?: ('circle' | 'none') | null;
-                                                          /**
-                                                           * 图标尺寸(px)，留空沿用变体默认值
-                                                           */
-                                                          iconSize?: number | null;
-                                                          variant?: ('default' | 'compact') | null;
                                                           id?: string | null;
                                                           blockName?: string | null;
                                                           blockType: 'iconCard';
@@ -1003,6 +986,7 @@ export interface Page {
                                       | {
                                           title: string;
                                           subtitle?: string | null;
+                                          align?: ('center' | 'left') | null;
                                           /**
                                            * 标题颜色，留空沿用主题色
                                            */
@@ -1011,7 +995,6 @@ export interface Page {
                                            * 副标题颜色，留空沿用主题色
                                            */
                                           subtitleColor?: string | null;
-                                          align?: ('center' | 'left') | null;
                                           /**
                                            * 内容内边距(px)，默认0
                                            */
@@ -1053,25 +1036,7 @@ export interface Page {
                                           media: number | Media;
                                           title?: string | null;
                                           subtitle?: string | null;
-                                          /**
-                                           * 副标题颜色，留空沿用主题色
-                                           */
-                                          subtitleColor?: string | null;
                                           desc?: string | null;
-                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                          /**
-                                           * 二维码等需要完整显示时选择“完整显示”
-                                           */
-                                          imageFit?: ('cover' | 'contain') | null;
-                                          variant?: ('default' | 'qr') | null;
-                                          /**
-                                           * 标题颜色，留空沿用主题色
-                                           */
-                                          titleColor?: string | null;
-                                          /**
-                                           * 描述颜色，留空沿用主题色
-                                           */
-                                          descColor?: string | null;
                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                           /**
                                            * 静态生成时解析为该页面的路由
@@ -1086,6 +1051,24 @@ export interface Page {
                                            */
                                           externalUrl?: string | null;
                                           link?: string | null;
+                                          variant?: ('default' | 'qr') | null;
+                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                          /**
+                                           * 二维码等需要完整显示时选择“完整显示”
+                                           */
+                                          imageFit?: ('cover' | 'contain') | null;
+                                          /**
+                                           * 标题颜色，留空沿用主题色
+                                           */
+                                          titleColor?: string | null;
+                                          /**
+                                           * 副标题颜色，留空沿用主题色
+                                           */
+                                          subtitleColor?: string | null;
+                                          /**
+                                           * 描述颜色，留空沿用主题色
+                                           */
+                                          descColor?: string | null;
                                           bg?: string | null;
                                           alt?: boolean | null;
                                           /**
@@ -1100,14 +1083,6 @@ export interface Page {
                                           icon: number | Media;
                                           title?: string | null;
                                           desc?: string | null;
-                                          /**
-                                           * 标题颜色，留空沿用主题色
-                                           */
-                                          titleColor?: string | null;
-                                          /**
-                                           * 描述颜色，留空沿用主题色
-                                           */
-                                          descColor?: string | null;
                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                           /**
                                            * 静态生成时解析为该页面的路由
@@ -1122,6 +1097,12 @@ export interface Page {
                                            */
                                           externalUrl?: string | null;
                                           link?: string | null;
+                                          variant?: ('default' | 'compact') | null;
+                                          iconFrame?: ('circle' | 'none') | null;
+                                          /**
+                                           * 图标尺寸(px)，留空沿用变体默认值
+                                           */
+                                          iconSize?: number | null;
                                           /**
                                            * 卡片背景图片 URL
                                            */
@@ -1131,29 +1112,32 @@ export interface Page {
                                            */
                                           bgColor?: string | null;
                                           /**
+                                           * 标题颜色，留空沿用主题色
+                                           */
+                                          titleColor?: string | null;
+                                          /**
+                                           * 描述颜色，留空沿用主题色
+                                           */
+                                          descColor?: string | null;
+                                          /**
                                            * 图标颜色，如 #E60039
                                            */
                                           iconColor?: string | null;
-                                          iconFrame?: ('circle' | 'none') | null;
-                                          /**
-                                           * 图标尺寸(px)，留空沿用变体默认值
-                                           */
-                                          iconSize?: number | null;
-                                          variant?: ('default' | 'compact') | null;
                                           id?: string | null;
                                           blockName?: string | null;
                                           blockType: 'iconCard';
                                         }
                                       | {
                                           gap?: ('sm' | 'md' | 'lg') | null;
+                                          padding?: number | null;
                                           bgImage?: string | null;
                                           bgColor?: string | null;
-                                          padding?: number | null;
                                           children?:
                                             | (
                                                 | {
                                                     title: string;
                                                     subtitle?: string | null;
+                                                    align?: ('center' | 'left') | null;
                                                     /**
                                                      * 标题颜色，留空沿用主题色
                                                      */
@@ -1162,7 +1146,6 @@ export interface Page {
                                                      * 副标题颜色，留空沿用主题色
                                                      */
                                                     subtitleColor?: string | null;
-                                                    align?: ('center' | 'left') | null;
                                                     /**
                                                      * 内容内边距(px)，默认0
                                                      */
@@ -1204,25 +1187,7 @@ export interface Page {
                                                     media: number | Media;
                                                     title?: string | null;
                                                     subtitle?: string | null;
-                                                    /**
-                                                     * 副标题颜色，留空沿用主题色
-                                                     */
-                                                    subtitleColor?: string | null;
                                                     desc?: string | null;
-                                                    imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                                    /**
-                                                     * 二维码等需要完整显示时选择“完整显示”
-                                                     */
-                                                    imageFit?: ('cover' | 'contain') | null;
-                                                    variant?: ('default' | 'qr') | null;
-                                                    /**
-                                                     * 标题颜色，留空沿用主题色
-                                                     */
-                                                    titleColor?: string | null;
-                                                    /**
-                                                     * 描述颜色，留空沿用主题色
-                                                     */
-                                                    descColor?: string | null;
                                                     linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                     /**
                                                      * 静态生成时解析为该页面的路由
@@ -1237,6 +1202,24 @@ export interface Page {
                                                      */
                                                     externalUrl?: string | null;
                                                     link?: string | null;
+                                                    variant?: ('default' | 'qr') | null;
+                                                    imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                                    /**
+                                                     * 二维码等需要完整显示时选择“完整显示”
+                                                     */
+                                                    imageFit?: ('cover' | 'contain') | null;
+                                                    /**
+                                                     * 标题颜色，留空沿用主题色
+                                                     */
+                                                    titleColor?: string | null;
+                                                    /**
+                                                     * 副标题颜色，留空沿用主题色
+                                                     */
+                                                    subtitleColor?: string | null;
+                                                    /**
+                                                     * 描述颜色，留空沿用主题色
+                                                     */
+                                                    descColor?: string | null;
                                                     bg?: string | null;
                                                     alt?: boolean | null;
                                                     /**
@@ -1251,14 +1234,6 @@ export interface Page {
                                                     icon: number | Media;
                                                     title?: string | null;
                                                     desc?: string | null;
-                                                    /**
-                                                     * 标题颜色，留空沿用主题色
-                                                     */
-                                                    titleColor?: string | null;
-                                                    /**
-                                                     * 描述颜色，留空沿用主题色
-                                                     */
-                                                    descColor?: string | null;
                                                     linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                     /**
                                                      * 静态生成时解析为该页面的路由
@@ -1273,6 +1248,12 @@ export interface Page {
                                                      */
                                                     externalUrl?: string | null;
                                                     link?: string | null;
+                                                    variant?: ('default' | 'compact') | null;
+                                                    iconFrame?: ('circle' | 'none') | null;
+                                                    /**
+                                                     * 图标尺寸(px)，留空沿用变体默认值
+                                                     */
+                                                    iconSize?: number | null;
                                                     /**
                                                      * 卡片背景图片 URL
                                                      */
@@ -1282,15 +1263,17 @@ export interface Page {
                                                      */
                                                     bgColor?: string | null;
                                                     /**
+                                                     * 标题颜色，留空沿用主题色
+                                                     */
+                                                    titleColor?: string | null;
+                                                    /**
+                                                     * 描述颜色，留空沿用主题色
+                                                     */
+                                                    descColor?: string | null;
+                                                    /**
                                                      * 图标颜色，如 #E60039
                                                      */
                                                     iconColor?: string | null;
-                                                    iconFrame?: ('circle' | 'none') | null;
-                                                    /**
-                                                     * 图标尺寸(px)，留空沿用变体默认值
-                                                     */
-                                                    iconSize?: number | null;
-                                                    variant?: ('default' | 'compact') | null;
                                                     id?: string | null;
                                                     blockName?: string | null;
                                                     blockType: 'iconCard';
@@ -1366,6 +1349,10 @@ export interface Page {
                                     )[]
                                   | null;
                                 /**
+                                 * 给带背景的网格留白
+                                 */
+                                padding?: number | null;
+                                /**
                                  * 背景图片 URL
                                  */
                                 bgImage?: string | null;
@@ -1373,10 +1360,6 @@ export interface Page {
                                  * 背景颜色，如 #FFF1F6
                                  */
                                 bgColor?: string | null;
-                                /**
-                                 * 给带背景的网格留白
-                                 */
-                                padding?: number | null;
                                 bg?: string | null;
                                 alt?: boolean | null;
                                 id?: string | null;
@@ -1386,6 +1369,10 @@ export interface Page {
                           )[]
                         | null;
                       /**
+                       * 给带背景的网格留白
+                       */
+                      padding?: number | null;
+                      /**
                        * 背景图片 URL
                        */
                       bgImage?: string | null;
@@ -1393,10 +1380,6 @@ export interface Page {
                        * 背景颜色，如 #FFF1F6
                        */
                       bgColor?: string | null;
-                      /**
-                       * 给带背景的网格留白
-                       */
-                      padding?: number | null;
                       bg?: string | null;
                       alt?: boolean | null;
                       id?: string | null;
@@ -1423,6 +1406,8 @@ export interface Page {
                       variant?: ('split' | 'centered') | null;
                       title?: string | null;
                       sub?: string | null;
+                      image?: (number | null) | Media;
+                      pattern?: (number | null) | Media;
                       /**
                        * 标题颜色，留空沿用主题色
                        */
@@ -1431,8 +1416,6 @@ export interface Page {
                        * 副标题颜色，留空沿用主题色
                        */
                       subColor?: string | null;
-                      image?: (number | null) | Media;
-                      pattern?: (number | null) | Media;
                       /**
                        * 背景图路径/颜色/渐变，留空为白底
                        */
@@ -1543,31 +1526,12 @@ export interface Page {
                       blockType: 'iconList';
                     }
                   | {
-                      timeline?: boolean | null;
                       children?:
                         | {
                             media: number | Media;
                             title?: string | null;
                             subtitle?: string | null;
-                            /**
-                             * 副标题颜色，留空沿用主题色
-                             */
-                            subtitleColor?: string | null;
                             desc?: string | null;
-                            imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                            /**
-                             * 二维码等需要完整显示时选择“完整显示”
-                             */
-                            imageFit?: ('cover' | 'contain') | null;
-                            variant?: ('default' | 'qr') | null;
-                            /**
-                             * 标题颜色，留空沿用主题色
-                             */
-                            titleColor?: string | null;
-                            /**
-                             * 描述颜色，留空沿用主题色
-                             */
-                            descColor?: string | null;
                             linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                             /**
                              * 静态生成时解析为该页面的路由
@@ -1582,6 +1546,24 @@ export interface Page {
                              */
                             externalUrl?: string | null;
                             link?: string | null;
+                            variant?: ('default' | 'qr') | null;
+                            imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                            /**
+                             * 二维码等需要完整显示时选择“完整显示”
+                             */
+                            imageFit?: ('cover' | 'contain') | null;
+                            /**
+                             * 标题颜色，留空沿用主题色
+                             */
+                            titleColor?: string | null;
+                            /**
+                             * 副标题颜色，留空沿用主题色
+                             */
+                            subtitleColor?: string | null;
+                            /**
+                             * 描述颜色，留空沿用主题色
+                             */
+                            descColor?: string | null;
                             bg?: string | null;
                             alt?: boolean | null;
                             /**
@@ -1593,20 +1575,22 @@ export interface Page {
                             blockType: 'imageText';
                           }[]
                         | null;
+                      timeline?: boolean | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'hscroll';
                     }
                   | {
                       gap?: ('sm' | 'md' | 'lg') | null;
+                      padding?: number | null;
                       bgImage?: string | null;
                       bgColor?: string | null;
-                      padding?: number | null;
                       children?:
                         | (
                             | {
                                 title: string;
                                 subtitle?: string | null;
+                                align?: ('center' | 'left') | null;
                                 /**
                                  * 标题颜色，留空沿用主题色
                                  */
@@ -1615,7 +1599,6 @@ export interface Page {
                                  * 副标题颜色，留空沿用主题色
                                  */
                                 subtitleColor?: string | null;
-                                align?: ('center' | 'left') | null;
                                 /**
                                  * 内容内边距(px)，默认0
                                  */
@@ -1657,25 +1640,7 @@ export interface Page {
                                 media: number | Media;
                                 title?: string | null;
                                 subtitle?: string | null;
-                                /**
-                                 * 副标题颜色，留空沿用主题色
-                                 */
-                                subtitleColor?: string | null;
                                 desc?: string | null;
-                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                /**
-                                 * 二维码等需要完整显示时选择“完整显示”
-                                 */
-                                imageFit?: ('cover' | 'contain') | null;
-                                variant?: ('default' | 'qr') | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -1690,6 +1655,24 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'qr') | null;
+                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                /**
+                                 * 二维码等需要完整显示时选择“完整显示”
+                                 */
+                                imageFit?: ('cover' | 'contain') | null;
+                                /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 副标题颜色，留空沿用主题色
+                                 */
+                                subtitleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
                                 bg?: string | null;
                                 alt?: boolean | null;
                                 /**
@@ -1704,14 +1687,6 @@ export interface Page {
                                 icon: number | Media;
                                 title?: string | null;
                                 desc?: string | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -1726,6 +1701,12 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'compact') | null;
+                                iconFrame?: ('circle' | 'none') | null;
+                                /**
+                                 * 图标尺寸(px)，留空沿用变体默认值
+                                 */
+                                iconSize?: number | null;
                                 /**
                                  * 卡片背景图片 URL
                                  */
@@ -1735,15 +1716,17 @@ export interface Page {
                                  */
                                 bgColor?: string | null;
                                 /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
+                                /**
                                  * 图标颜色，如 #E60039
                                  */
                                 iconColor?: string | null;
-                                iconFrame?: ('circle' | 'none') | null;
-                                /**
-                                 * 图标尺寸(px)，留空沿用变体默认值
-                                 */
-                                iconSize?: number | null;
-                                variant?: ('default' | 'compact') | null;
                                 id?: string | null;
                                 blockName?: string | null;
                                 blockType: 'iconCard';
@@ -1798,6 +1781,23 @@ export interface Page {
                     }
                 )[]
               | null;
+            /**
+             * 背景图片 URL
+             */
+            bgImage?: string | null;
+            /**
+             * 背景颜色，如 #FFF1F6
+             */
+            bgColor?: string | null;
+            /**
+             * CSS 渐变，如 linear-gradient(...)
+             */
+            bgGradient?: string | null;
+            /**
+             * 背景带高度(px)，0/留空为铺满
+             */
+            bgHeight?: number | null;
+            bg?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'section';
@@ -1805,6 +1805,7 @@ export interface Page {
         | {
             title: string;
             subtitle?: string | null;
+            align?: ('center' | 'left') | null;
             /**
              * 标题颜色，留空沿用主题色
              */
@@ -1813,7 +1814,6 @@ export interface Page {
              * 副标题颜色，留空沿用主题色
              */
             subtitleColor?: string | null;
-            align?: ('center' | 'left') | null;
             /**
              * 内容内边距(px)，默认0
              */
@@ -1836,6 +1836,7 @@ export interface Page {
                   | {
                       title: string;
                       subtitle?: string | null;
+                      align?: ('center' | 'left') | null;
                       /**
                        * 标题颜色，留空沿用主题色
                        */
@@ -1844,7 +1845,6 @@ export interface Page {
                        * 副标题颜色，留空沿用主题色
                        */
                       subtitleColor?: string | null;
-                      align?: ('center' | 'left') | null;
                       /**
                        * 内容内边距(px)，默认0
                        */
@@ -1886,25 +1886,7 @@ export interface Page {
                       media: number | Media;
                       title?: string | null;
                       subtitle?: string | null;
-                      /**
-                       * 副标题颜色，留空沿用主题色
-                       */
-                      subtitleColor?: string | null;
                       desc?: string | null;
-                      imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                      /**
-                       * 二维码等需要完整显示时选择“完整显示”
-                       */
-                      imageFit?: ('cover' | 'contain') | null;
-                      variant?: ('default' | 'qr') | null;
-                      /**
-                       * 标题颜色，留空沿用主题色
-                       */
-                      titleColor?: string | null;
-                      /**
-                       * 描述颜色，留空沿用主题色
-                       */
-                      descColor?: string | null;
                       linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                       /**
                        * 静态生成时解析为该页面的路由
@@ -1919,6 +1901,24 @@ export interface Page {
                        */
                       externalUrl?: string | null;
                       link?: string | null;
+                      variant?: ('default' | 'qr') | null;
+                      imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                      /**
+                       * 二维码等需要完整显示时选择“完整显示”
+                       */
+                      imageFit?: ('cover' | 'contain') | null;
+                      /**
+                       * 标题颜色，留空沿用主题色
+                       */
+                      titleColor?: string | null;
+                      /**
+                       * 副标题颜色，留空沿用主题色
+                       */
+                      subtitleColor?: string | null;
+                      /**
+                       * 描述颜色，留空沿用主题色
+                       */
+                      descColor?: string | null;
                       bg?: string | null;
                       alt?: boolean | null;
                       /**
@@ -1933,14 +1933,6 @@ export interface Page {
                       icon: number | Media;
                       title?: string | null;
                       desc?: string | null;
-                      /**
-                       * 标题颜色，留空沿用主题色
-                       */
-                      titleColor?: string | null;
-                      /**
-                       * 描述颜色，留空沿用主题色
-                       */
-                      descColor?: string | null;
                       linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                       /**
                        * 静态生成时解析为该页面的路由
@@ -1955,6 +1947,12 @@ export interface Page {
                        */
                       externalUrl?: string | null;
                       link?: string | null;
+                      variant?: ('default' | 'compact') | null;
+                      iconFrame?: ('circle' | 'none') | null;
+                      /**
+                       * 图标尺寸(px)，留空沿用变体默认值
+                       */
+                      iconSize?: number | null;
                       /**
                        * 卡片背景图片 URL
                        */
@@ -1964,29 +1962,32 @@ export interface Page {
                        */
                       bgColor?: string | null;
                       /**
+                       * 标题颜色，留空沿用主题色
+                       */
+                      titleColor?: string | null;
+                      /**
+                       * 描述颜色，留空沿用主题色
+                       */
+                      descColor?: string | null;
+                      /**
                        * 图标颜色，如 #E60039
                        */
                       iconColor?: string | null;
-                      iconFrame?: ('circle' | 'none') | null;
-                      /**
-                       * 图标尺寸(px)，留空沿用变体默认值
-                       */
-                      iconSize?: number | null;
-                      variant?: ('default' | 'compact') | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'iconCard';
                     }
                   | {
                       gap?: ('sm' | 'md' | 'lg') | null;
+                      padding?: number | null;
                       bgImage?: string | null;
                       bgColor?: string | null;
-                      padding?: number | null;
                       children?:
                         | (
                             | {
                                 title: string;
                                 subtitle?: string | null;
+                                align?: ('center' | 'left') | null;
                                 /**
                                  * 标题颜色，留空沿用主题色
                                  */
@@ -1995,7 +1996,6 @@ export interface Page {
                                  * 副标题颜色，留空沿用主题色
                                  */
                                 subtitleColor?: string | null;
-                                align?: ('center' | 'left') | null;
                                 /**
                                  * 内容内边距(px)，默认0
                                  */
@@ -2037,25 +2037,7 @@ export interface Page {
                                 media: number | Media;
                                 title?: string | null;
                                 subtitle?: string | null;
-                                /**
-                                 * 副标题颜色，留空沿用主题色
-                                 */
-                                subtitleColor?: string | null;
                                 desc?: string | null;
-                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                /**
-                                 * 二维码等需要完整显示时选择“完整显示”
-                                 */
-                                imageFit?: ('cover' | 'contain') | null;
-                                variant?: ('default' | 'qr') | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -2070,6 +2052,24 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'qr') | null;
+                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                /**
+                                 * 二维码等需要完整显示时选择“完整显示”
+                                 */
+                                imageFit?: ('cover' | 'contain') | null;
+                                /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 副标题颜色，留空沿用主题色
+                                 */
+                                subtitleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
                                 bg?: string | null;
                                 alt?: boolean | null;
                                 /**
@@ -2084,14 +2084,6 @@ export interface Page {
                                 icon: number | Media;
                                 title?: string | null;
                                 desc?: string | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -2106,6 +2098,12 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'compact') | null;
+                                iconFrame?: ('circle' | 'none') | null;
+                                /**
+                                 * 图标尺寸(px)，留空沿用变体默认值
+                                 */
+                                iconSize?: number | null;
                                 /**
                                  * 卡片背景图片 URL
                                  */
@@ -2115,15 +2113,17 @@ export interface Page {
                                  */
                                 bgColor?: string | null;
                                 /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
+                                /**
                                  * 图标颜色，如 #E60039
                                  */
                                 iconColor?: string | null;
-                                iconFrame?: ('circle' | 'none') | null;
-                                /**
-                                 * 图标尺寸(px)，留空沿用变体默认值
-                                 */
-                                iconSize?: number | null;
-                                variant?: ('default' | 'compact') | null;
                                 id?: string | null;
                                 blockName?: string | null;
                                 blockType: 'iconCard';
@@ -2203,6 +2203,7 @@ export interface Page {
                                   | {
                                       title: string;
                                       subtitle?: string | null;
+                                      align?: ('center' | 'left') | null;
                                       /**
                                        * 标题颜色，留空沿用主题色
                                        */
@@ -2211,7 +2212,6 @@ export interface Page {
                                        * 副标题颜色，留空沿用主题色
                                        */
                                       subtitleColor?: string | null;
-                                      align?: ('center' | 'left') | null;
                                       /**
                                        * 内容内边距(px)，默认0
                                        */
@@ -2253,25 +2253,7 @@ export interface Page {
                                       media: number | Media;
                                       title?: string | null;
                                       subtitle?: string | null;
-                                      /**
-                                       * 副标题颜色，留空沿用主题色
-                                       */
-                                      subtitleColor?: string | null;
                                       desc?: string | null;
-                                      imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                      /**
-                                       * 二维码等需要完整显示时选择“完整显示”
-                                       */
-                                      imageFit?: ('cover' | 'contain') | null;
-                                      variant?: ('default' | 'qr') | null;
-                                      /**
-                                       * 标题颜色，留空沿用主题色
-                                       */
-                                      titleColor?: string | null;
-                                      /**
-                                       * 描述颜色，留空沿用主题色
-                                       */
-                                      descColor?: string | null;
                                       linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                       /**
                                        * 静态生成时解析为该页面的路由
@@ -2286,6 +2268,24 @@ export interface Page {
                                        */
                                       externalUrl?: string | null;
                                       link?: string | null;
+                                      variant?: ('default' | 'qr') | null;
+                                      imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                      /**
+                                       * 二维码等需要完整显示时选择“完整显示”
+                                       */
+                                      imageFit?: ('cover' | 'contain') | null;
+                                      /**
+                                       * 标题颜色，留空沿用主题色
+                                       */
+                                      titleColor?: string | null;
+                                      /**
+                                       * 副标题颜色，留空沿用主题色
+                                       */
+                                      subtitleColor?: string | null;
+                                      /**
+                                       * 描述颜色，留空沿用主题色
+                                       */
+                                      descColor?: string | null;
                                       bg?: string | null;
                                       alt?: boolean | null;
                                       /**
@@ -2300,14 +2300,6 @@ export interface Page {
                                       icon: number | Media;
                                       title?: string | null;
                                       desc?: string | null;
-                                      /**
-                                       * 标题颜色，留空沿用主题色
-                                       */
-                                      titleColor?: string | null;
-                                      /**
-                                       * 描述颜色，留空沿用主题色
-                                       */
-                                      descColor?: string | null;
                                       linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                       /**
                                        * 静态生成时解析为该页面的路由
@@ -2322,6 +2314,12 @@ export interface Page {
                                        */
                                       externalUrl?: string | null;
                                       link?: string | null;
+                                      variant?: ('default' | 'compact') | null;
+                                      iconFrame?: ('circle' | 'none') | null;
+                                      /**
+                                       * 图标尺寸(px)，留空沿用变体默认值
+                                       */
+                                      iconSize?: number | null;
                                       /**
                                        * 卡片背景图片 URL
                                        */
@@ -2331,29 +2329,32 @@ export interface Page {
                                        */
                                       bgColor?: string | null;
                                       /**
+                                       * 标题颜色，留空沿用主题色
+                                       */
+                                      titleColor?: string | null;
+                                      /**
+                                       * 描述颜色，留空沿用主题色
+                                       */
+                                      descColor?: string | null;
+                                      /**
                                        * 图标颜色，如 #E60039
                                        */
                                       iconColor?: string | null;
-                                      iconFrame?: ('circle' | 'none') | null;
-                                      /**
-                                       * 图标尺寸(px)，留空沿用变体默认值
-                                       */
-                                      iconSize?: number | null;
-                                      variant?: ('default' | 'compact') | null;
                                       id?: string | null;
                                       blockName?: string | null;
                                       blockType: 'iconCard';
                                     }
                                   | {
                                       gap?: ('sm' | 'md' | 'lg') | null;
+                                      padding?: number | null;
                                       bgImage?: string | null;
                                       bgColor?: string | null;
-                                      padding?: number | null;
                                       children?:
                                         | (
                                             | {
                                                 title: string;
                                                 subtitle?: string | null;
+                                                align?: ('center' | 'left') | null;
                                                 /**
                                                  * 标题颜色，留空沿用主题色
                                                  */
@@ -2362,7 +2363,6 @@ export interface Page {
                                                  * 副标题颜色，留空沿用主题色
                                                  */
                                                 subtitleColor?: string | null;
-                                                align?: ('center' | 'left') | null;
                                                 /**
                                                  * 内容内边距(px)，默认0
                                                  */
@@ -2404,25 +2404,7 @@ export interface Page {
                                                 media: number | Media;
                                                 title?: string | null;
                                                 subtitle?: string | null;
-                                                /**
-                                                 * 副标题颜色，留空沿用主题色
-                                                 */
-                                                subtitleColor?: string | null;
                                                 desc?: string | null;
-                                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                                /**
-                                                 * 二维码等需要完整显示时选择“完整显示”
-                                                 */
-                                                imageFit?: ('cover' | 'contain') | null;
-                                                variant?: ('default' | 'qr') | null;
-                                                /**
-                                                 * 标题颜色，留空沿用主题色
-                                                 */
-                                                titleColor?: string | null;
-                                                /**
-                                                 * 描述颜色，留空沿用主题色
-                                                 */
-                                                descColor?: string | null;
                                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                 /**
                                                  * 静态生成时解析为该页面的路由
@@ -2437,6 +2419,24 @@ export interface Page {
                                                  */
                                                 externalUrl?: string | null;
                                                 link?: string | null;
+                                                variant?: ('default' | 'qr') | null;
+                                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                                /**
+                                                 * 二维码等需要完整显示时选择“完整显示”
+                                                 */
+                                                imageFit?: ('cover' | 'contain') | null;
+                                                /**
+                                                 * 标题颜色，留空沿用主题色
+                                                 */
+                                                titleColor?: string | null;
+                                                /**
+                                                 * 副标题颜色，留空沿用主题色
+                                                 */
+                                                subtitleColor?: string | null;
+                                                /**
+                                                 * 描述颜色，留空沿用主题色
+                                                 */
+                                                descColor?: string | null;
                                                 bg?: string | null;
                                                 alt?: boolean | null;
                                                 /**
@@ -2451,14 +2451,6 @@ export interface Page {
                                                 icon: number | Media;
                                                 title?: string | null;
                                                 desc?: string | null;
-                                                /**
-                                                 * 标题颜色，留空沿用主题色
-                                                 */
-                                                titleColor?: string | null;
-                                                /**
-                                                 * 描述颜色，留空沿用主题色
-                                                 */
-                                                descColor?: string | null;
                                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                                 /**
                                                  * 静态生成时解析为该页面的路由
@@ -2473,6 +2465,12 @@ export interface Page {
                                                  */
                                                 externalUrl?: string | null;
                                                 link?: string | null;
+                                                variant?: ('default' | 'compact') | null;
+                                                iconFrame?: ('circle' | 'none') | null;
+                                                /**
+                                                 * 图标尺寸(px)，留空沿用变体默认值
+                                                 */
+                                                iconSize?: number | null;
                                                 /**
                                                  * 卡片背景图片 URL
                                                  */
@@ -2482,15 +2480,17 @@ export interface Page {
                                                  */
                                                 bgColor?: string | null;
                                                 /**
+                                                 * 标题颜色，留空沿用主题色
+                                                 */
+                                                titleColor?: string | null;
+                                                /**
+                                                 * 描述颜色，留空沿用主题色
+                                                 */
+                                                descColor?: string | null;
+                                                /**
                                                  * 图标颜色，如 #E60039
                                                  */
                                                 iconColor?: string | null;
-                                                iconFrame?: ('circle' | 'none') | null;
-                                                /**
-                                                 * 图标尺寸(px)，留空沿用变体默认值
-                                                 */
-                                                iconSize?: number | null;
-                                                variant?: ('default' | 'compact') | null;
                                                 id?: string | null;
                                                 blockName?: string | null;
                                                 blockType: 'iconCard';
@@ -2582,6 +2582,7 @@ export interface Page {
                             | {
                                 title: string;
                                 subtitle?: string | null;
+                                align?: ('center' | 'left') | null;
                                 /**
                                  * 标题颜色，留空沿用主题色
                                  */
@@ -2590,7 +2591,6 @@ export interface Page {
                                  * 副标题颜色，留空沿用主题色
                                  */
                                 subtitleColor?: string | null;
-                                align?: ('center' | 'left') | null;
                                 /**
                                  * 内容内边距(px)，默认0
                                  */
@@ -2632,25 +2632,7 @@ export interface Page {
                                 media: number | Media;
                                 title?: string | null;
                                 subtitle?: string | null;
-                                /**
-                                 * 副标题颜色，留空沿用主题色
-                                 */
-                                subtitleColor?: string | null;
                                 desc?: string | null;
-                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                /**
-                                 * 二维码等需要完整显示时选择“完整显示”
-                                 */
-                                imageFit?: ('cover' | 'contain') | null;
-                                variant?: ('default' | 'qr') | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -2665,6 +2647,24 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'qr') | null;
+                                imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                /**
+                                 * 二维码等需要完整显示时选择“完整显示”
+                                 */
+                                imageFit?: ('cover' | 'contain') | null;
+                                /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 副标题颜色，留空沿用主题色
+                                 */
+                                subtitleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
                                 bg?: string | null;
                                 alt?: boolean | null;
                                 /**
@@ -2679,14 +2679,6 @@ export interface Page {
                                 icon: number | Media;
                                 title?: string | null;
                                 desc?: string | null;
-                                /**
-                                 * 标题颜色，留空沿用主题色
-                                 */
-                                titleColor?: string | null;
-                                /**
-                                 * 描述颜色，留空沿用主题色
-                                 */
-                                descColor?: string | null;
                                 linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                 /**
                                  * 静态生成时解析为该页面的路由
@@ -2701,6 +2693,12 @@ export interface Page {
                                  */
                                 externalUrl?: string | null;
                                 link?: string | null;
+                                variant?: ('default' | 'compact') | null;
+                                iconFrame?: ('circle' | 'none') | null;
+                                /**
+                                 * 图标尺寸(px)，留空沿用变体默认值
+                                 */
+                                iconSize?: number | null;
                                 /**
                                  * 卡片背景图片 URL
                                  */
@@ -2710,29 +2708,32 @@ export interface Page {
                                  */
                                 bgColor?: string | null;
                                 /**
+                                 * 标题颜色，留空沿用主题色
+                                 */
+                                titleColor?: string | null;
+                                /**
+                                 * 描述颜色，留空沿用主题色
+                                 */
+                                descColor?: string | null;
+                                /**
                                  * 图标颜色，如 #E60039
                                  */
                                 iconColor?: string | null;
-                                iconFrame?: ('circle' | 'none') | null;
-                                /**
-                                 * 图标尺寸(px)，留空沿用变体默认值
-                                 */
-                                iconSize?: number | null;
-                                variant?: ('default' | 'compact') | null;
                                 id?: string | null;
                                 blockName?: string | null;
                                 blockType: 'iconCard';
                               }
                             | {
                                 gap?: ('sm' | 'md' | 'lg') | null;
+                                padding?: number | null;
                                 bgImage?: string | null;
                                 bgColor?: string | null;
-                                padding?: number | null;
                                 children?:
                                   | (
                                       | {
                                           title: string;
                                           subtitle?: string | null;
+                                          align?: ('center' | 'left') | null;
                                           /**
                                            * 标题颜色，留空沿用主题色
                                            */
@@ -2741,7 +2742,6 @@ export interface Page {
                                            * 副标题颜色，留空沿用主题色
                                            */
                                           subtitleColor?: string | null;
-                                          align?: ('center' | 'left') | null;
                                           /**
                                            * 内容内边距(px)，默认0
                                            */
@@ -2783,25 +2783,7 @@ export interface Page {
                                           media: number | Media;
                                           title?: string | null;
                                           subtitle?: string | null;
-                                          /**
-                                           * 副标题颜色，留空沿用主题色
-                                           */
-                                          subtitleColor?: string | null;
                                           desc?: string | null;
-                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                                          /**
-                                           * 二维码等需要完整显示时选择“完整显示”
-                                           */
-                                          imageFit?: ('cover' | 'contain') | null;
-                                          variant?: ('default' | 'qr') | null;
-                                          /**
-                                           * 标题颜色，留空沿用主题色
-                                           */
-                                          titleColor?: string | null;
-                                          /**
-                                           * 描述颜色，留空沿用主题色
-                                           */
-                                          descColor?: string | null;
                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                           /**
                                            * 静态生成时解析为该页面的路由
@@ -2816,6 +2798,24 @@ export interface Page {
                                            */
                                           externalUrl?: string | null;
                                           link?: string | null;
+                                          variant?: ('default' | 'qr') | null;
+                                          imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                                          /**
+                                           * 二维码等需要完整显示时选择“完整显示”
+                                           */
+                                          imageFit?: ('cover' | 'contain') | null;
+                                          /**
+                                           * 标题颜色，留空沿用主题色
+                                           */
+                                          titleColor?: string | null;
+                                          /**
+                                           * 副标题颜色，留空沿用主题色
+                                           */
+                                          subtitleColor?: string | null;
+                                          /**
+                                           * 描述颜色，留空沿用主题色
+                                           */
+                                          descColor?: string | null;
                                           bg?: string | null;
                                           alt?: boolean | null;
                                           /**
@@ -2830,14 +2830,6 @@ export interface Page {
                                           icon: number | Media;
                                           title?: string | null;
                                           desc?: string | null;
-                                          /**
-                                           * 标题颜色，留空沿用主题色
-                                           */
-                                          titleColor?: string | null;
-                                          /**
-                                           * 描述颜色，留空沿用主题色
-                                           */
-                                          descColor?: string | null;
                                           linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                                           /**
                                            * 静态生成时解析为该页面的路由
@@ -2852,6 +2844,12 @@ export interface Page {
                                            */
                                           externalUrl?: string | null;
                                           link?: string | null;
+                                          variant?: ('default' | 'compact') | null;
+                                          iconFrame?: ('circle' | 'none') | null;
+                                          /**
+                                           * 图标尺寸(px)，留空沿用变体默认值
+                                           */
+                                          iconSize?: number | null;
                                           /**
                                            * 卡片背景图片 URL
                                            */
@@ -2861,15 +2859,17 @@ export interface Page {
                                            */
                                           bgColor?: string | null;
                                           /**
+                                           * 标题颜色，留空沿用主题色
+                                           */
+                                          titleColor?: string | null;
+                                          /**
+                                           * 描述颜色，留空沿用主题色
+                                           */
+                                          descColor?: string | null;
+                                          /**
                                            * 图标颜色，如 #E60039
                                            */
                                           iconColor?: string | null;
-                                          iconFrame?: ('circle' | 'none') | null;
-                                          /**
-                                           * 图标尺寸(px)，留空沿用变体默认值
-                                           */
-                                          iconSize?: number | null;
-                                          variant?: ('default' | 'compact') | null;
                                           id?: string | null;
                                           blockName?: string | null;
                                           blockType: 'iconCard';
@@ -2938,6 +2938,10 @@ export interface Page {
                           )[]
                         | null;
                       /**
+                       * 给带背景的网格留白
+                       */
+                      padding?: number | null;
+                      /**
                        * 背景图片 URL
                        */
                       bgImage?: string | null;
@@ -2945,10 +2949,6 @@ export interface Page {
                        * 背景颜色，如 #FFF1F6
                        */
                       bgColor?: string | null;
-                      /**
-                       * 给带背景的网格留白
-                       */
-                      padding?: number | null;
                       bg?: string | null;
                       alt?: boolean | null;
                       id?: string | null;
@@ -2958,6 +2958,10 @@ export interface Page {
                 )[]
               | null;
             /**
+             * 给带背景的网格留白
+             */
+            padding?: number | null;
+            /**
              * 背景图片 URL
              */
             bgImage?: string | null;
@@ -2965,10 +2969,6 @@ export interface Page {
              * 背景颜色，如 #FFF1F6
              */
             bgColor?: string | null;
-            /**
-             * 给带背景的网格留白
-             */
-            padding?: number | null;
             bg?: string | null;
             alt?: boolean | null;
             id?: string | null;
@@ -2979,6 +2979,8 @@ export interface Page {
             variant?: ('split' | 'centered') | null;
             title?: string | null;
             sub?: string | null;
+            image?: (number | null) | Media;
+            pattern?: (number | null) | Media;
             /**
              * 标题颜色，留空沿用主题色
              */
@@ -2987,8 +2989,6 @@ export interface Page {
              * 副标题颜色，留空沿用主题色
              */
             subColor?: string | null;
-            image?: (number | null) | Media;
-            pattern?: (number | null) | Media;
             /**
              * 背景图路径/颜色/渐变，留空为白底
              */
@@ -3031,25 +3031,7 @@ export interface Page {
             media: number | Media;
             title?: string | null;
             subtitle?: string | null;
-            /**
-             * 副标题颜色，留空沿用主题色
-             */
-            subtitleColor?: string | null;
             desc?: string | null;
-            imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-            /**
-             * 二维码等需要完整显示时选择“完整显示”
-             */
-            imageFit?: ('cover' | 'contain') | null;
-            variant?: ('default' | 'qr') | null;
-            /**
-             * 标题颜色，留空沿用主题色
-             */
-            titleColor?: string | null;
-            /**
-             * 描述颜色，留空沿用主题色
-             */
-            descColor?: string | null;
             linkType?: ('none' | 'internal' | 'case' | 'external') | null;
             /**
              * 静态生成时解析为该页面的路由
@@ -3064,6 +3046,24 @@ export interface Page {
              */
             externalUrl?: string | null;
             link?: string | null;
+            variant?: ('default' | 'qr') | null;
+            imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+            /**
+             * 二维码等需要完整显示时选择“完整显示”
+             */
+            imageFit?: ('cover' | 'contain') | null;
+            /**
+             * 标题颜色，留空沿用主题色
+             */
+            titleColor?: string | null;
+            /**
+             * 副标题颜色，留空沿用主题色
+             */
+            subtitleColor?: string | null;
+            /**
+             * 描述颜色，留空沿用主题色
+             */
+            descColor?: string | null;
             bg?: string | null;
             alt?: boolean | null;
             /**
@@ -3130,14 +3130,6 @@ export interface Page {
             icon: number | Media;
             title?: string | null;
             desc?: string | null;
-            /**
-             * 标题颜色，留空沿用主题色
-             */
-            titleColor?: string | null;
-            /**
-             * 描述颜色，留空沿用主题色
-             */
-            descColor?: string | null;
             linkType?: ('none' | 'internal' | 'case' | 'external') | null;
             /**
              * 静态生成时解析为该页面的路由
@@ -3152,6 +3144,12 @@ export interface Page {
              */
             externalUrl?: string | null;
             link?: string | null;
+            variant?: ('default' | 'compact') | null;
+            iconFrame?: ('circle' | 'none') | null;
+            /**
+             * 图标尺寸(px)，留空沿用变体默认值
+             */
+            iconSize?: number | null;
             /**
              * 卡片背景图片 URL
              */
@@ -3161,15 +3159,17 @@ export interface Page {
              */
             bgColor?: string | null;
             /**
+             * 标题颜色，留空沿用主题色
+             */
+            titleColor?: string | null;
+            /**
+             * 描述颜色，留空沿用主题色
+             */
+            descColor?: string | null;
+            /**
              * 图标颜色，如 #E60039
              */
             iconColor?: string | null;
-            iconFrame?: ('circle' | 'none') | null;
-            /**
-             * 图标尺寸(px)，留空沿用变体默认值
-             */
-            iconSize?: number | null;
-            variant?: ('default' | 'compact') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'iconCard';
@@ -3239,31 +3239,12 @@ export interface Page {
             blockType: 'iconList';
           }
         | {
-            timeline?: boolean | null;
             children?:
               | {
                   media: number | Media;
                   title?: string | null;
                   subtitle?: string | null;
-                  /**
-                   * 副标题颜色，留空沿用主题色
-                   */
-                  subtitleColor?: string | null;
                   desc?: string | null;
-                  imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                  /**
-                   * 二维码等需要完整显示时选择“完整显示”
-                   */
-                  imageFit?: ('cover' | 'contain') | null;
-                  variant?: ('default' | 'qr') | null;
-                  /**
-                   * 标题颜色，留空沿用主题色
-                   */
-                  titleColor?: string | null;
-                  /**
-                   * 描述颜色，留空沿用主题色
-                   */
-                  descColor?: string | null;
                   linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                   /**
                    * 静态生成时解析为该页面的路由
@@ -3278,6 +3259,24 @@ export interface Page {
                    */
                   externalUrl?: string | null;
                   link?: string | null;
+                  variant?: ('default' | 'qr') | null;
+                  imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                  /**
+                   * 二维码等需要完整显示时选择“完整显示”
+                   */
+                  imageFit?: ('cover' | 'contain') | null;
+                  /**
+                   * 标题颜色，留空沿用主题色
+                   */
+                  titleColor?: string | null;
+                  /**
+                   * 副标题颜色，留空沿用主题色
+                   */
+                  subtitleColor?: string | null;
+                  /**
+                   * 描述颜色，留空沿用主题色
+                   */
+                  descColor?: string | null;
                   bg?: string | null;
                   alt?: boolean | null;
                   /**
@@ -3289,20 +3288,22 @@ export interface Page {
                   blockType: 'imageText';
                 }[]
               | null;
+            timeline?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'hscroll';
           }
         | {
             gap?: ('sm' | 'md' | 'lg') | null;
+            padding?: number | null;
             bgImage?: string | null;
             bgColor?: string | null;
-            padding?: number | null;
             children?:
               | (
                   | {
                       title: string;
                       subtitle?: string | null;
+                      align?: ('center' | 'left') | null;
                       /**
                        * 标题颜色，留空沿用主题色
                        */
@@ -3311,7 +3312,6 @@ export interface Page {
                        * 副标题颜色，留空沿用主题色
                        */
                       subtitleColor?: string | null;
-                      align?: ('center' | 'left') | null;
                       /**
                        * 内容内边距(px)，默认0
                        */
@@ -3353,25 +3353,7 @@ export interface Page {
                       media: number | Media;
                       title?: string | null;
                       subtitle?: string | null;
-                      /**
-                       * 副标题颜色，留空沿用主题色
-                       */
-                      subtitleColor?: string | null;
                       desc?: string | null;
-                      imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
-                      /**
-                       * 二维码等需要完整显示时选择“完整显示”
-                       */
-                      imageFit?: ('cover' | 'contain') | null;
-                      variant?: ('default' | 'qr') | null;
-                      /**
-                       * 标题颜色，留空沿用主题色
-                       */
-                      titleColor?: string | null;
-                      /**
-                       * 描述颜色，留空沿用主题色
-                       */
-                      descColor?: string | null;
                       linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                       /**
                        * 静态生成时解析为该页面的路由
@@ -3386,6 +3368,24 @@ export interface Page {
                        */
                       externalUrl?: string | null;
                       link?: string | null;
+                      variant?: ('default' | 'qr') | null;
+                      imageRatio?: ('auto' | '1:1' | '4:3' | '3:4' | '16:9') | null;
+                      /**
+                       * 二维码等需要完整显示时选择“完整显示”
+                       */
+                      imageFit?: ('cover' | 'contain') | null;
+                      /**
+                       * 标题颜色，留空沿用主题色
+                       */
+                      titleColor?: string | null;
+                      /**
+                       * 副标题颜色，留空沿用主题色
+                       */
+                      subtitleColor?: string | null;
+                      /**
+                       * 描述颜色，留空沿用主题色
+                       */
+                      descColor?: string | null;
                       bg?: string | null;
                       alt?: boolean | null;
                       /**
@@ -3400,14 +3400,6 @@ export interface Page {
                       icon: number | Media;
                       title?: string | null;
                       desc?: string | null;
-                      /**
-                       * 标题颜色，留空沿用主题色
-                       */
-                      titleColor?: string | null;
-                      /**
-                       * 描述颜色，留空沿用主题色
-                       */
-                      descColor?: string | null;
                       linkType?: ('none' | 'internal' | 'case' | 'external') | null;
                       /**
                        * 静态生成时解析为该页面的路由
@@ -3422,6 +3414,12 @@ export interface Page {
                        */
                       externalUrl?: string | null;
                       link?: string | null;
+                      variant?: ('default' | 'compact') | null;
+                      iconFrame?: ('circle' | 'none') | null;
+                      /**
+                       * 图标尺寸(px)，留空沿用变体默认值
+                       */
+                      iconSize?: number | null;
                       /**
                        * 卡片背景图片 URL
                        */
@@ -3431,15 +3429,17 @@ export interface Page {
                        */
                       bgColor?: string | null;
                       /**
+                       * 标题颜色，留空沿用主题色
+                       */
+                      titleColor?: string | null;
+                      /**
+                       * 描述颜色，留空沿用主题色
+                       */
+                      descColor?: string | null;
+                      /**
                        * 图标颜色，如 #E60039
                        */
                       iconColor?: string | null;
-                      iconFrame?: ('circle' | 'none') | null;
-                      /**
-                       * 图标尺寸(px)，留空沿用变体默认值
-                       */
-                      iconSize?: number | null;
-                      variant?: ('default' | 'compact') | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'iconCard';
@@ -3707,11 +3707,6 @@ export interface PagesSelect<T extends boolean = true> {
         section?:
           | T
           | {
-              bgImage?: T;
-              bgColor?: T;
-              bgGradient?: T;
-              bgHeight?: T;
-              bg?: T;
               paddingY?: T;
               paddingCustom?: T;
               contentGap?: T;
@@ -3723,9 +3718,9 @@ export interface PagesSelect<T extends boolean = true> {
                       | {
                           title?: T;
                           subtitle?: T;
+                          align?: T;
                           titleColor?: T;
                           subtitleColor?: T;
-                          align?: T;
                           padding?: T;
                           id?: T;
                           blockName?: T;
@@ -3746,9 +3741,9 @@ export interface PagesSelect<T extends boolean = true> {
                                   | {
                                       title?: T;
                                       subtitle?: T;
+                                      align?: T;
                                       titleColor?: T;
                                       subtitleColor?: T;
-                                      align?: T;
                                       padding?: T;
                                       id?: T;
                                       blockName?: T;
@@ -3777,18 +3772,18 @@ export interface PagesSelect<T extends boolean = true> {
                                       media?: T;
                                       title?: T;
                                       subtitle?: T;
-                                      subtitleColor?: T;
                                       desc?: T;
-                                      imageRatio?: T;
-                                      imageFit?: T;
-                                      variant?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
+                                      variant?: T;
+                                      imageRatio?: T;
+                                      imageFit?: T;
+                                      titleColor?: T;
+                                      subtitleColor?: T;
+                                      descColor?: T;
                                       bg?: T;
                                       alt?: T;
                                       padding?: T;
@@ -3801,19 +3796,19 @@ export interface PagesSelect<T extends boolean = true> {
                                       icon?: T;
                                       title?: T;
                                       desc?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
-                                      bgImage?: T;
-                                      bgColor?: T;
-                                      iconColor?: T;
+                                      variant?: T;
                                       iconFrame?: T;
                                       iconSize?: T;
-                                      variant?: T;
+                                      bgImage?: T;
+                                      bgColor?: T;
+                                      titleColor?: T;
+                                      descColor?: T;
+                                      iconColor?: T;
                                       id?: T;
                                       blockName?: T;
                                     };
@@ -3821,9 +3816,9 @@ export interface PagesSelect<T extends boolean = true> {
                                   | T
                                   | {
                                       gap?: T;
+                                      padding?: T;
                                       bgImage?: T;
                                       bgColor?: T;
-                                      padding?: T;
                                       children?:
                                         | T
                                         | {
@@ -3832,9 +3827,9 @@ export interface PagesSelect<T extends boolean = true> {
                                               | {
                                                   title?: T;
                                                   subtitle?: T;
+                                                  align?: T;
                                                   titleColor?: T;
                                                   subtitleColor?: T;
-                                                  align?: T;
                                                   padding?: T;
                                                   id?: T;
                                                   blockName?: T;
@@ -3863,18 +3858,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                   media?: T;
                                                   title?: T;
                                                   subtitle?: T;
-                                                  subtitleColor?: T;
                                                   desc?: T;
-                                                  imageRatio?: T;
-                                                  imageFit?: T;
-                                                  variant?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
+                                                  variant?: T;
+                                                  imageRatio?: T;
+                                                  imageFit?: T;
+                                                  titleColor?: T;
+                                                  subtitleColor?: T;
+                                                  descColor?: T;
                                                   bg?: T;
                                                   alt?: T;
                                                   padding?: T;
@@ -3887,19 +3882,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                   icon?: T;
                                                   title?: T;
                                                   desc?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
-                                                  bgImage?: T;
-                                                  bgColor?: T;
-                                                  iconColor?: T;
+                                                  variant?: T;
                                                   iconFrame?: T;
                                                   iconSize?: T;
-                                                  variant?: T;
+                                                  bgImage?: T;
+                                                  bgColor?: T;
+                                                  titleColor?: T;
+                                                  descColor?: T;
+                                                  iconColor?: T;
                                                   id?: T;
                                                   blockName?: T;
                                                 };
@@ -3969,9 +3964,9 @@ export interface PagesSelect<T extends boolean = true> {
                                                           | {
                                                               title?: T;
                                                               subtitle?: T;
+                                                              align?: T;
                                                               titleColor?: T;
                                                               subtitleColor?: T;
-                                                              align?: T;
                                                               padding?: T;
                                                               id?: T;
                                                               blockName?: T;
@@ -4000,18 +3995,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                               media?: T;
                                                               title?: T;
                                                               subtitle?: T;
-                                                              subtitleColor?: T;
                                                               desc?: T;
-                                                              imageRatio?: T;
-                                                              imageFit?: T;
-                                                              variant?: T;
-                                                              titleColor?: T;
-                                                              descColor?: T;
                                                               linkType?: T;
                                                               internalPage?: T;
                                                               caseItem?: T;
                                                               externalUrl?: T;
                                                               link?: T;
+                                                              variant?: T;
+                                                              imageRatio?: T;
+                                                              imageFit?: T;
+                                                              titleColor?: T;
+                                                              subtitleColor?: T;
+                                                              descColor?: T;
                                                               bg?: T;
                                                               alt?: T;
                                                               padding?: T;
@@ -4024,19 +4019,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                               icon?: T;
                                                               title?: T;
                                                               desc?: T;
-                                                              titleColor?: T;
-                                                              descColor?: T;
                                                               linkType?: T;
                                                               internalPage?: T;
                                                               caseItem?: T;
                                                               externalUrl?: T;
                                                               link?: T;
-                                                              bgImage?: T;
-                                                              bgColor?: T;
-                                                              iconColor?: T;
+                                                              variant?: T;
                                                               iconFrame?: T;
                                                               iconSize?: T;
-                                                              variant?: T;
+                                                              bgImage?: T;
+                                                              bgColor?: T;
+                                                              titleColor?: T;
+                                                              descColor?: T;
+                                                              iconColor?: T;
                                                               id?: T;
                                                               blockName?: T;
                                                             };
@@ -4044,9 +4039,9 @@ export interface PagesSelect<T extends boolean = true> {
                                                           | T
                                                           | {
                                                               gap?: T;
+                                                              padding?: T;
                                                               bgImage?: T;
                                                               bgColor?: T;
-                                                              padding?: T;
                                                               children?:
                                                                 | T
                                                                 | {
@@ -4055,9 +4050,9 @@ export interface PagesSelect<T extends boolean = true> {
                                                                       | {
                                                                           title?: T;
                                                                           subtitle?: T;
+                                                                          align?: T;
                                                                           titleColor?: T;
                                                                           subtitleColor?: T;
-                                                                          align?: T;
                                                                           padding?: T;
                                                                           id?: T;
                                                                           blockName?: T;
@@ -4086,18 +4081,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                                           media?: T;
                                                                           title?: T;
                                                                           subtitle?: T;
-                                                                          subtitleColor?: T;
                                                                           desc?: T;
-                                                                          imageRatio?: T;
-                                                                          imageFit?: T;
-                                                                          variant?: T;
-                                                                          titleColor?: T;
-                                                                          descColor?: T;
                                                                           linkType?: T;
                                                                           internalPage?: T;
                                                                           caseItem?: T;
                                                                           externalUrl?: T;
                                                                           link?: T;
+                                                                          variant?: T;
+                                                                          imageRatio?: T;
+                                                                          imageFit?: T;
+                                                                          titleColor?: T;
+                                                                          subtitleColor?: T;
+                                                                          descColor?: T;
                                                                           bg?: T;
                                                                           alt?: T;
                                                                           padding?: T;
@@ -4110,19 +4105,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                                           icon?: T;
                                                                           title?: T;
                                                                           desc?: T;
-                                                                          titleColor?: T;
-                                                                          descColor?: T;
                                                                           linkType?: T;
                                                                           internalPage?: T;
                                                                           caseItem?: T;
                                                                           externalUrl?: T;
                                                                           link?: T;
-                                                                          bgImage?: T;
-                                                                          bgColor?: T;
-                                                                          iconColor?: T;
+                                                                          variant?: T;
                                                                           iconFrame?: T;
                                                                           iconSize?: T;
-                                                                          variant?: T;
+                                                                          bgImage?: T;
+                                                                          bgColor?: T;
+                                                                          titleColor?: T;
+                                                                          descColor?: T;
+                                                                          iconColor?: T;
                                                                           id?: T;
                                                                           blockName?: T;
                                                                         };
@@ -4196,9 +4191,9 @@ export interface PagesSelect<T extends boolean = true> {
                                               | {
                                                   title?: T;
                                                   subtitle?: T;
+                                                  align?: T;
                                                   titleColor?: T;
                                                   subtitleColor?: T;
-                                                  align?: T;
                                                   padding?: T;
                                                   id?: T;
                                                   blockName?: T;
@@ -4227,18 +4222,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                   media?: T;
                                                   title?: T;
                                                   subtitle?: T;
-                                                  subtitleColor?: T;
                                                   desc?: T;
-                                                  imageRatio?: T;
-                                                  imageFit?: T;
-                                                  variant?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
+                                                  variant?: T;
+                                                  imageRatio?: T;
+                                                  imageFit?: T;
+                                                  titleColor?: T;
+                                                  subtitleColor?: T;
+                                                  descColor?: T;
                                                   bg?: T;
                                                   alt?: T;
                                                   padding?: T;
@@ -4251,19 +4246,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                   icon?: T;
                                                   title?: T;
                                                   desc?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
-                                                  bgImage?: T;
-                                                  bgColor?: T;
-                                                  iconColor?: T;
+                                                  variant?: T;
                                                   iconFrame?: T;
                                                   iconSize?: T;
-                                                  variant?: T;
+                                                  bgImage?: T;
+                                                  bgColor?: T;
+                                                  titleColor?: T;
+                                                  descColor?: T;
+                                                  iconColor?: T;
                                                   id?: T;
                                                   blockName?: T;
                                                 };
@@ -4271,9 +4266,9 @@ export interface PagesSelect<T extends boolean = true> {
                                               | T
                                               | {
                                                   gap?: T;
+                                                  padding?: T;
                                                   bgImage?: T;
                                                   bgColor?: T;
-                                                  padding?: T;
                                                   children?:
                                                     | T
                                                     | {
@@ -4282,9 +4277,9 @@ export interface PagesSelect<T extends boolean = true> {
                                                           | {
                                                               title?: T;
                                                               subtitle?: T;
+                                                              align?: T;
                                                               titleColor?: T;
                                                               subtitleColor?: T;
-                                                              align?: T;
                                                               padding?: T;
                                                               id?: T;
                                                               blockName?: T;
@@ -4313,18 +4308,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                               media?: T;
                                                               title?: T;
                                                               subtitle?: T;
-                                                              subtitleColor?: T;
                                                               desc?: T;
-                                                              imageRatio?: T;
-                                                              imageFit?: T;
-                                                              variant?: T;
-                                                              titleColor?: T;
-                                                              descColor?: T;
                                                               linkType?: T;
                                                               internalPage?: T;
                                                               caseItem?: T;
                                                               externalUrl?: T;
                                                               link?: T;
+                                                              variant?: T;
+                                                              imageRatio?: T;
+                                                              imageFit?: T;
+                                                              titleColor?: T;
+                                                              subtitleColor?: T;
+                                                              descColor?: T;
                                                               bg?: T;
                                                               alt?: T;
                                                               padding?: T;
@@ -4337,19 +4332,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                               icon?: T;
                                                               title?: T;
                                                               desc?: T;
-                                                              titleColor?: T;
-                                                              descColor?: T;
                                                               linkType?: T;
                                                               internalPage?: T;
                                                               caseItem?: T;
                                                               externalUrl?: T;
                                                               link?: T;
-                                                              bgImage?: T;
-                                                              bgColor?: T;
-                                                              iconColor?: T;
+                                                              variant?: T;
                                                               iconFrame?: T;
                                                               iconSize?: T;
-                                                              variant?: T;
+                                                              bgImage?: T;
+                                                              bgColor?: T;
+                                                              titleColor?: T;
+                                                              descColor?: T;
+                                                              iconColor?: T;
                                                               id?: T;
                                                               blockName?: T;
                                                             };
@@ -4400,18 +4395,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                   blockName?: T;
                                                 };
                                           };
+                                      padding?: T;
                                       bgImage?: T;
                                       bgColor?: T;
-                                      padding?: T;
                                       bg?: T;
                                       alt?: T;
                                       id?: T;
                                       blockName?: T;
                                     };
                               };
+                          padding?: T;
                           bgImage?: T;
                           bgColor?: T;
-                          padding?: T;
                           bg?: T;
                           alt?: T;
                           id?: T;
@@ -4439,10 +4434,10 @@ export interface PagesSelect<T extends boolean = true> {
                           variant?: T;
                           title?: T;
                           sub?: T;
-                          titleColor?: T;
-                          subColor?: T;
                           image?: T;
                           pattern?: T;
+                          titleColor?: T;
+                          subColor?: T;
                           bg?: T;
                           alt?: T;
                           id?: T;
@@ -4553,7 +4548,6 @@ export interface PagesSelect<T extends boolean = true> {
                     hscroll?:
                       | T
                       | {
-                          timeline?: T;
                           children?:
                             | T
                             | {
@@ -4563,18 +4557,18 @@ export interface PagesSelect<T extends boolean = true> {
                                       media?: T;
                                       title?: T;
                                       subtitle?: T;
-                                      subtitleColor?: T;
                                       desc?: T;
-                                      imageRatio?: T;
-                                      imageFit?: T;
-                                      variant?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
+                                      variant?: T;
+                                      imageRatio?: T;
+                                      imageFit?: T;
+                                      titleColor?: T;
+                                      subtitleColor?: T;
+                                      descColor?: T;
                                       bg?: T;
                                       alt?: T;
                                       padding?: T;
@@ -4582,6 +4576,7 @@ export interface PagesSelect<T extends boolean = true> {
                                       blockName?: T;
                                     };
                               };
+                          timeline?: T;
                           id?: T;
                           blockName?: T;
                         };
@@ -4589,9 +4584,9 @@ export interface PagesSelect<T extends boolean = true> {
                       | T
                       | {
                           gap?: T;
+                          padding?: T;
                           bgImage?: T;
                           bgColor?: T;
-                          padding?: T;
                           children?:
                             | T
                             | {
@@ -4600,9 +4595,9 @@ export interface PagesSelect<T extends boolean = true> {
                                   | {
                                       title?: T;
                                       subtitle?: T;
+                                      align?: T;
                                       titleColor?: T;
                                       subtitleColor?: T;
-                                      align?: T;
                                       padding?: T;
                                       id?: T;
                                       blockName?: T;
@@ -4631,18 +4626,18 @@ export interface PagesSelect<T extends boolean = true> {
                                       media?: T;
                                       title?: T;
                                       subtitle?: T;
-                                      subtitleColor?: T;
                                       desc?: T;
-                                      imageRatio?: T;
-                                      imageFit?: T;
-                                      variant?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
+                                      variant?: T;
+                                      imageRatio?: T;
+                                      imageFit?: T;
+                                      titleColor?: T;
+                                      subtitleColor?: T;
+                                      descColor?: T;
                                       bg?: T;
                                       alt?: T;
                                       padding?: T;
@@ -4655,19 +4650,19 @@ export interface PagesSelect<T extends boolean = true> {
                                       icon?: T;
                                       title?: T;
                                       desc?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
-                                      bgImage?: T;
-                                      bgColor?: T;
-                                      iconColor?: T;
+                                      variant?: T;
                                       iconFrame?: T;
                                       iconSize?: T;
-                                      variant?: T;
+                                      bgImage?: T;
+                                      bgColor?: T;
+                                      titleColor?: T;
+                                      descColor?: T;
+                                      iconColor?: T;
                                       id?: T;
                                       blockName?: T;
                                     };
@@ -4702,6 +4697,11 @@ export interface PagesSelect<T extends boolean = true> {
                           blockName?: T;
                         };
                   };
+              bgImage?: T;
+              bgColor?: T;
+              bgGradient?: T;
+              bgHeight?: T;
+              bg?: T;
               id?: T;
               blockName?: T;
             };
@@ -4710,9 +4710,9 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               title?: T;
               subtitle?: T;
+              align?: T;
               titleColor?: T;
               subtitleColor?: T;
-              align?: T;
               padding?: T;
               id?: T;
               blockName?: T;
@@ -4733,9 +4733,9 @@ export interface PagesSelect<T extends boolean = true> {
                       | {
                           title?: T;
                           subtitle?: T;
+                          align?: T;
                           titleColor?: T;
                           subtitleColor?: T;
-                          align?: T;
                           padding?: T;
                           id?: T;
                           blockName?: T;
@@ -4764,18 +4764,18 @@ export interface PagesSelect<T extends boolean = true> {
                           media?: T;
                           title?: T;
                           subtitle?: T;
-                          subtitleColor?: T;
                           desc?: T;
-                          imageRatio?: T;
-                          imageFit?: T;
-                          variant?: T;
-                          titleColor?: T;
-                          descColor?: T;
                           linkType?: T;
                           internalPage?: T;
                           caseItem?: T;
                           externalUrl?: T;
                           link?: T;
+                          variant?: T;
+                          imageRatio?: T;
+                          imageFit?: T;
+                          titleColor?: T;
+                          subtitleColor?: T;
+                          descColor?: T;
                           bg?: T;
                           alt?: T;
                           padding?: T;
@@ -4788,19 +4788,19 @@ export interface PagesSelect<T extends boolean = true> {
                           icon?: T;
                           title?: T;
                           desc?: T;
-                          titleColor?: T;
-                          descColor?: T;
                           linkType?: T;
                           internalPage?: T;
                           caseItem?: T;
                           externalUrl?: T;
                           link?: T;
-                          bgImage?: T;
-                          bgColor?: T;
-                          iconColor?: T;
+                          variant?: T;
                           iconFrame?: T;
                           iconSize?: T;
-                          variant?: T;
+                          bgImage?: T;
+                          bgColor?: T;
+                          titleColor?: T;
+                          descColor?: T;
+                          iconColor?: T;
                           id?: T;
                           blockName?: T;
                         };
@@ -4808,9 +4808,9 @@ export interface PagesSelect<T extends boolean = true> {
                       | T
                       | {
                           gap?: T;
+                          padding?: T;
                           bgImage?: T;
                           bgColor?: T;
-                          padding?: T;
                           children?:
                             | T
                             | {
@@ -4819,9 +4819,9 @@ export interface PagesSelect<T extends boolean = true> {
                                   | {
                                       title?: T;
                                       subtitle?: T;
+                                      align?: T;
                                       titleColor?: T;
                                       subtitleColor?: T;
-                                      align?: T;
                                       padding?: T;
                                       id?: T;
                                       blockName?: T;
@@ -4850,18 +4850,18 @@ export interface PagesSelect<T extends boolean = true> {
                                       media?: T;
                                       title?: T;
                                       subtitle?: T;
-                                      subtitleColor?: T;
                                       desc?: T;
-                                      imageRatio?: T;
-                                      imageFit?: T;
-                                      variant?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
+                                      variant?: T;
+                                      imageRatio?: T;
+                                      imageFit?: T;
+                                      titleColor?: T;
+                                      subtitleColor?: T;
+                                      descColor?: T;
                                       bg?: T;
                                       alt?: T;
                                       padding?: T;
@@ -4874,19 +4874,19 @@ export interface PagesSelect<T extends boolean = true> {
                                       icon?: T;
                                       title?: T;
                                       desc?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
-                                      bgImage?: T;
-                                      bgColor?: T;
-                                      iconColor?: T;
+                                      variant?: T;
                                       iconFrame?: T;
                                       iconSize?: T;
-                                      variant?: T;
+                                      bgImage?: T;
+                                      bgColor?: T;
+                                      titleColor?: T;
+                                      descColor?: T;
+                                      iconColor?: T;
                                       id?: T;
                                       blockName?: T;
                                     };
@@ -4956,9 +4956,9 @@ export interface PagesSelect<T extends boolean = true> {
                                               | {
                                                   title?: T;
                                                   subtitle?: T;
+                                                  align?: T;
                                                   titleColor?: T;
                                                   subtitleColor?: T;
-                                                  align?: T;
                                                   padding?: T;
                                                   id?: T;
                                                   blockName?: T;
@@ -4987,18 +4987,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                   media?: T;
                                                   title?: T;
                                                   subtitle?: T;
-                                                  subtitleColor?: T;
                                                   desc?: T;
-                                                  imageRatio?: T;
-                                                  imageFit?: T;
-                                                  variant?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
+                                                  variant?: T;
+                                                  imageRatio?: T;
+                                                  imageFit?: T;
+                                                  titleColor?: T;
+                                                  subtitleColor?: T;
+                                                  descColor?: T;
                                                   bg?: T;
                                                   alt?: T;
                                                   padding?: T;
@@ -5011,19 +5011,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                   icon?: T;
                                                   title?: T;
                                                   desc?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
-                                                  bgImage?: T;
-                                                  bgColor?: T;
-                                                  iconColor?: T;
+                                                  variant?: T;
                                                   iconFrame?: T;
                                                   iconSize?: T;
-                                                  variant?: T;
+                                                  bgImage?: T;
+                                                  bgColor?: T;
+                                                  titleColor?: T;
+                                                  descColor?: T;
+                                                  iconColor?: T;
                                                   id?: T;
                                                   blockName?: T;
                                                 };
@@ -5031,9 +5031,9 @@ export interface PagesSelect<T extends boolean = true> {
                                               | T
                                               | {
                                                   gap?: T;
+                                                  padding?: T;
                                                   bgImage?: T;
                                                   bgColor?: T;
-                                                  padding?: T;
                                                   children?:
                                                     | T
                                                     | {
@@ -5042,9 +5042,9 @@ export interface PagesSelect<T extends boolean = true> {
                                                           | {
                                                               title?: T;
                                                               subtitle?: T;
+                                                              align?: T;
                                                               titleColor?: T;
                                                               subtitleColor?: T;
-                                                              align?: T;
                                                               padding?: T;
                                                               id?: T;
                                                               blockName?: T;
@@ -5073,18 +5073,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                               media?: T;
                                                               title?: T;
                                                               subtitle?: T;
-                                                              subtitleColor?: T;
                                                               desc?: T;
-                                                              imageRatio?: T;
-                                                              imageFit?: T;
-                                                              variant?: T;
-                                                              titleColor?: T;
-                                                              descColor?: T;
                                                               linkType?: T;
                                                               internalPage?: T;
                                                               caseItem?: T;
                                                               externalUrl?: T;
                                                               link?: T;
+                                                              variant?: T;
+                                                              imageRatio?: T;
+                                                              imageFit?: T;
+                                                              titleColor?: T;
+                                                              subtitleColor?: T;
+                                                              descColor?: T;
                                                               bg?: T;
                                                               alt?: T;
                                                               padding?: T;
@@ -5097,19 +5097,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                               icon?: T;
                                                               title?: T;
                                                               desc?: T;
-                                                              titleColor?: T;
-                                                              descColor?: T;
                                                               linkType?: T;
                                                               internalPage?: T;
                                                               caseItem?: T;
                                                               externalUrl?: T;
                                                               link?: T;
-                                                              bgImage?: T;
-                                                              bgColor?: T;
-                                                              iconColor?: T;
+                                                              variant?: T;
                                                               iconFrame?: T;
                                                               iconSize?: T;
-                                                              variant?: T;
+                                                              bgImage?: T;
+                                                              bgColor?: T;
+                                                              titleColor?: T;
+                                                              descColor?: T;
+                                                              iconColor?: T;
                                                               id?: T;
                                                               blockName?: T;
                                                             };
@@ -5183,9 +5183,9 @@ export interface PagesSelect<T extends boolean = true> {
                                   | {
                                       title?: T;
                                       subtitle?: T;
+                                      align?: T;
                                       titleColor?: T;
                                       subtitleColor?: T;
-                                      align?: T;
                                       padding?: T;
                                       id?: T;
                                       blockName?: T;
@@ -5214,18 +5214,18 @@ export interface PagesSelect<T extends boolean = true> {
                                       media?: T;
                                       title?: T;
                                       subtitle?: T;
-                                      subtitleColor?: T;
                                       desc?: T;
-                                      imageRatio?: T;
-                                      imageFit?: T;
-                                      variant?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
+                                      variant?: T;
+                                      imageRatio?: T;
+                                      imageFit?: T;
+                                      titleColor?: T;
+                                      subtitleColor?: T;
+                                      descColor?: T;
                                       bg?: T;
                                       alt?: T;
                                       padding?: T;
@@ -5238,19 +5238,19 @@ export interface PagesSelect<T extends boolean = true> {
                                       icon?: T;
                                       title?: T;
                                       desc?: T;
-                                      titleColor?: T;
-                                      descColor?: T;
                                       linkType?: T;
                                       internalPage?: T;
                                       caseItem?: T;
                                       externalUrl?: T;
                                       link?: T;
-                                      bgImage?: T;
-                                      bgColor?: T;
-                                      iconColor?: T;
+                                      variant?: T;
                                       iconFrame?: T;
                                       iconSize?: T;
-                                      variant?: T;
+                                      bgImage?: T;
+                                      bgColor?: T;
+                                      titleColor?: T;
+                                      descColor?: T;
+                                      iconColor?: T;
                                       id?: T;
                                       blockName?: T;
                                     };
@@ -5258,9 +5258,9 @@ export interface PagesSelect<T extends boolean = true> {
                                   | T
                                   | {
                                       gap?: T;
+                                      padding?: T;
                                       bgImage?: T;
                                       bgColor?: T;
-                                      padding?: T;
                                       children?:
                                         | T
                                         | {
@@ -5269,9 +5269,9 @@ export interface PagesSelect<T extends boolean = true> {
                                               | {
                                                   title?: T;
                                                   subtitle?: T;
+                                                  align?: T;
                                                   titleColor?: T;
                                                   subtitleColor?: T;
-                                                  align?: T;
                                                   padding?: T;
                                                   id?: T;
                                                   blockName?: T;
@@ -5300,18 +5300,18 @@ export interface PagesSelect<T extends boolean = true> {
                                                   media?: T;
                                                   title?: T;
                                                   subtitle?: T;
-                                                  subtitleColor?: T;
                                                   desc?: T;
-                                                  imageRatio?: T;
-                                                  imageFit?: T;
-                                                  variant?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
+                                                  variant?: T;
+                                                  imageRatio?: T;
+                                                  imageFit?: T;
+                                                  titleColor?: T;
+                                                  subtitleColor?: T;
+                                                  descColor?: T;
                                                   bg?: T;
                                                   alt?: T;
                                                   padding?: T;
@@ -5324,19 +5324,19 @@ export interface PagesSelect<T extends boolean = true> {
                                                   icon?: T;
                                                   title?: T;
                                                   desc?: T;
-                                                  titleColor?: T;
-                                                  descColor?: T;
                                                   linkType?: T;
                                                   internalPage?: T;
                                                   caseItem?: T;
                                                   externalUrl?: T;
                                                   link?: T;
-                                                  bgImage?: T;
-                                                  bgColor?: T;
-                                                  iconColor?: T;
+                                                  variant?: T;
                                                   iconFrame?: T;
                                                   iconSize?: T;
-                                                  variant?: T;
+                                                  bgImage?: T;
+                                                  bgColor?: T;
+                                                  titleColor?: T;
+                                                  descColor?: T;
+                                                  iconColor?: T;
                                                   id?: T;
                                                   blockName?: T;
                                                 };
@@ -5387,18 +5387,18 @@ export interface PagesSelect<T extends boolean = true> {
                                       blockName?: T;
                                     };
                               };
+                          padding?: T;
                           bgImage?: T;
                           bgColor?: T;
-                          padding?: T;
                           bg?: T;
                           alt?: T;
                           id?: T;
                           blockName?: T;
                         };
                   };
+              padding?: T;
               bgImage?: T;
               bgColor?: T;
-              padding?: T;
               bg?: T;
               alt?: T;
               id?: T;
@@ -5410,10 +5410,10 @@ export interface PagesSelect<T extends boolean = true> {
               variant?: T;
               title?: T;
               sub?: T;
-              titleColor?: T;
-              subColor?: T;
               image?: T;
               pattern?: T;
+              titleColor?: T;
+              subColor?: T;
               bg?: T;
               alt?: T;
               id?: T;
@@ -5443,18 +5443,18 @@ export interface PagesSelect<T extends boolean = true> {
               media?: T;
               title?: T;
               subtitle?: T;
-              subtitleColor?: T;
               desc?: T;
-              imageRatio?: T;
-              imageFit?: T;
-              variant?: T;
-              titleColor?: T;
-              descColor?: T;
               linkType?: T;
               internalPage?: T;
               caseItem?: T;
               externalUrl?: T;
               link?: T;
+              variant?: T;
+              imageRatio?: T;
+              imageFit?: T;
+              titleColor?: T;
+              subtitleColor?: T;
+              descColor?: T;
               bg?: T;
               alt?: T;
               padding?: T;
@@ -5506,19 +5506,19 @@ export interface PagesSelect<T extends boolean = true> {
               icon?: T;
               title?: T;
               desc?: T;
-              titleColor?: T;
-              descColor?: T;
               linkType?: T;
               internalPage?: T;
               caseItem?: T;
               externalUrl?: T;
               link?: T;
-              bgImage?: T;
-              bgColor?: T;
-              iconColor?: T;
+              variant?: T;
               iconFrame?: T;
               iconSize?: T;
-              variant?: T;
+              bgImage?: T;
+              bgColor?: T;
+              titleColor?: T;
+              descColor?: T;
+              iconColor?: T;
               id?: T;
               blockName?: T;
             };
@@ -5604,7 +5604,6 @@ export interface PagesSelect<T extends boolean = true> {
         hscroll?:
           | T
           | {
-              timeline?: T;
               children?:
                 | T
                 | {
@@ -5614,18 +5613,18 @@ export interface PagesSelect<T extends boolean = true> {
                           media?: T;
                           title?: T;
                           subtitle?: T;
-                          subtitleColor?: T;
                           desc?: T;
-                          imageRatio?: T;
-                          imageFit?: T;
-                          variant?: T;
-                          titleColor?: T;
-                          descColor?: T;
                           linkType?: T;
                           internalPage?: T;
                           caseItem?: T;
                           externalUrl?: T;
                           link?: T;
+                          variant?: T;
+                          imageRatio?: T;
+                          imageFit?: T;
+                          titleColor?: T;
+                          subtitleColor?: T;
+                          descColor?: T;
                           bg?: T;
                           alt?: T;
                           padding?: T;
@@ -5633,6 +5632,7 @@ export interface PagesSelect<T extends boolean = true> {
                           blockName?: T;
                         };
                   };
+              timeline?: T;
               id?: T;
               blockName?: T;
             };
@@ -5640,9 +5640,9 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               gap?: T;
+              padding?: T;
               bgImage?: T;
               bgColor?: T;
-              padding?: T;
               children?:
                 | T
                 | {
@@ -5651,9 +5651,9 @@ export interface PagesSelect<T extends boolean = true> {
                       | {
                           title?: T;
                           subtitle?: T;
+                          align?: T;
                           titleColor?: T;
                           subtitleColor?: T;
-                          align?: T;
                           padding?: T;
                           id?: T;
                           blockName?: T;
@@ -5682,18 +5682,18 @@ export interface PagesSelect<T extends boolean = true> {
                           media?: T;
                           title?: T;
                           subtitle?: T;
-                          subtitleColor?: T;
                           desc?: T;
-                          imageRatio?: T;
-                          imageFit?: T;
-                          variant?: T;
-                          titleColor?: T;
-                          descColor?: T;
                           linkType?: T;
                           internalPage?: T;
                           caseItem?: T;
                           externalUrl?: T;
                           link?: T;
+                          variant?: T;
+                          imageRatio?: T;
+                          imageFit?: T;
+                          titleColor?: T;
+                          subtitleColor?: T;
+                          descColor?: T;
                           bg?: T;
                           alt?: T;
                           padding?: T;
@@ -5706,19 +5706,19 @@ export interface PagesSelect<T extends boolean = true> {
                           icon?: T;
                           title?: T;
                           desc?: T;
-                          titleColor?: T;
-                          descColor?: T;
                           linkType?: T;
                           internalPage?: T;
                           caseItem?: T;
                           externalUrl?: T;
                           link?: T;
-                          bgImage?: T;
-                          bgColor?: T;
-                          iconColor?: T;
+                          variant?: T;
                           iconFrame?: T;
                           iconSize?: T;
-                          variant?: T;
+                          bgImage?: T;
+                          bgColor?: T;
+                          titleColor?: T;
+                          descColor?: T;
+                          iconColor?: T;
                           id?: T;
                           blockName?: T;
                         };
