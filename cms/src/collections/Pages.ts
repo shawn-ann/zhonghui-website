@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { scheduleRebuild } from '../build/scheduler'
 import { shouldRebuildPublishedChange, shouldRebuildPublishedDocChange } from '../build/triggers'
 import { pageBlocks } from '../blocks'
+import { validatePageRoute } from '../lib/pageRoute'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -38,9 +39,8 @@ export const Pages: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      admin: { description: '以 / 开头，如 /about/' },
-      validate: (val: unknown) =>
-        typeof val === 'string' && val.startsWith('/') ? true : 'route 必须以 / 开头',
+      admin: { description: '以 / 开头并以 / 结尾；仅小写字母、数字、-、_，如 /about/' },
+      validate: (val: unknown) => validatePageRoute(val),
     },
     { name: 'blocks', type: 'blocks', blocks: pageBlocks },
   ],

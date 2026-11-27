@@ -4,6 +4,7 @@ import './pages-list.css'
 import { AdminPageHeader } from './admin/AdminPageHeader'
 import { formatBeijingTime } from '../lib/datetime'
 import { normalizePageRoute, suggestCopyRoute, withoutBlockIds } from './pageCopy'
+import { validatePageRoute } from '../lib/pageRoute'
 
 interface PageRow {
   id: number | string
@@ -64,6 +65,8 @@ export default function PagesListView() {
     const title = modal.title.trim()
     const route = normalizePageRoute(modal.route)
     if (!title) { notify('error', '标题不能为空'); return }
+    const routeError = validatePageRoute(route)
+    if (routeError !== true) { notify('error', routeError); return }
     setSaving(true)
     try {
       if (modal.mode === 'create') {
@@ -288,7 +291,7 @@ export default function PagesListView() {
                 placeholder="/about/"
                 onChange={(e) => setModal({ ...modal, route: e.target.value })}
               />
-              <small>以 / 开头；保存时会自动补齐结尾的 /。</small>
+              <small>仅小写字母、数字、-、_；以 / 开头，保存时自动补齐结尾 /。</small>
             </label>
             <div className="pl-modal-actions">
               <button type="button" className="zc-btn secondary" onClick={() => !saving && setModal(null)}>取消</button>
