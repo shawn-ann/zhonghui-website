@@ -228,7 +228,7 @@ footer { background: linear-gradient(124deg, rgba(110,11,62,.62) 0%, rgba(161,18
   display: flex; align-items: center; justify-content: center; color: var(--deep-blue);
   font-size: 11px; text-align: center; padding: 6px; margin-bottom: 8px;
 }
-.qr-item p { font-size: 13px; color: #ffd7e6; }
+.qr-item p { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #ffd7e6; }
 .foot-contact {
   display: block; margin-top: 18px; text-align: left;
   color: #ffd7e6; font-size: 14px; text-decoration: none;

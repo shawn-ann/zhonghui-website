@@ -15,9 +15,12 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             <div className="qr-box">
               {settings.footerQr.map((q, i) => (
                 <div className="qr-item" key={`${q.label}-${i}`}>
-                  {q.image
-                    ? <img className="qr-img" src={q.image} alt={q.label} />
-                    : <div className="qr">{q.label ? <>{q.label}<br />二维码</> : '二维码'}</div>}
+                  {q.image ? (
+                    <>
+                      <img className="qr-img" src={q.image} alt={q.label} />
+                      {q.label ? <p>{q.label}</p> : null}
+                    </>
+                  ) : <div className="qr">{q.label ? <>{q.label}<br />二维码</> : '二维码'}</div>}
                 </div>
               ))}
             </div>

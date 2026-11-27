@@ -371,6 +371,21 @@ describe('site chrome', () => {
     expect(html.match(/class="qr-item"/g)).toHaveLength(4)
   })
 
+  it('shows each QR label below its image', () => {
+    const html = render(<SiteFooter settings={{
+      ...DEFAULT_SETTINGS,
+      footerQr: [
+        { label: '公众号', image: '/qr-wechat.png' },
+        { label: '视频号', image: '/qr-video.png' },
+        { label: '', image: '/qr-empty.png' },
+      ],
+    }} />)
+    expect(html).toContain('src="/qr-wechat.png"')
+    expect(html).toContain('<p>公众号</p>')
+    expect(html).toContain('<p>视频号</p>')
+    expect(html).not.toContain('<p></p>')
+  })
+
   it('hides the copyright text and QR box when empty', () => {
     const html = render(<SiteFooter settings={{ ...DEFAULT_SETTINGS, copyright: '', footerQr: [] }} />)
     expect(html).not.toContain('footer-copy')
