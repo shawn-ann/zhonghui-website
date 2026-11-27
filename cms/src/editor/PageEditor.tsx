@@ -27,6 +27,7 @@ export default function PageEditor({ id }: { id: number | string }) {
   const [site, setSite] = useState<SiteConfig>()
   const [build, setBuild] = useState<BuildStatus>()
   const [publishing, setPublishing] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const buildRef = useRef<BuildStatus | undefined>(undefined)
   const pollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -34,6 +35,7 @@ export default function PageEditor({ id }: { id: number | string }) {
   const urlToId = useRef<Map<string, number | string>>(new Map())
   const defaults = useRef<DefaultMedia>({})
   const editVersion = useRef(0)
+  const savingRef = useRef(false)
   const previewChannel = useRef<BroadcastChannel | null>(null)
 
   useEffect(() => {
@@ -122,6 +124,15 @@ export default function PageEditor({ id }: { id: number | string }) {
     [id],
   )
 
+  const persistSafely = useCallback((d: EditorDoc, version?: number) => {
+    savingRef.current = true
+    setSaving(true)
+    return persist(d, version).finally(() => {
+      savingRef.current = false
+      setSaving(false)
+    })
+  }, [persist])
+
   const update = useCallback((blocks: Block[]) => {
     setDoc((d) => {
       if (!d) return d
@@ -153,13 +164,18 @@ export default function PageEditor({ id }: { id: number | string }) {
   }
 
   const saveNow = () => {
-    persist(doc, editVersion.current)
+    if (savingRef.current) return
+    persistSafely(doc, editVersion.current)
       .then(() => notify('success', '保存成功'))
       .catch((e) => notify('error', `保存失败：${e instanceof Error ? e.message : '未知错误'}`))
   }
 
   const previewNow = () => {
     if (!doc) return
+    if (savingRef.current) {
+      notify('error', '正在保存，请稍候再预览')
+      return
+    }
     const url = `/preview/pages/${id}?t=${Date.now()}`
     if (!dirty) {
       window.open(url, '_blank')
@@ -174,7 +190,7 @@ export default function PageEditor({ id }: { id: number | string }) {
       navigate()
       return
     }
-    persist(doc, editVersion.current)
+    persistSafely(doc, editVersion.current)
       .then(navigate)
       .catch((e) => {
         win?.close()
@@ -183,7 +199,8 @@ export default function PageEditor({ id }: { id: number | string }) {
   }
 
   const publishNow = () => {
-    if (publishing || build?.status === 'building') return
+    if (publishing || build?.status === 'building' || savingRef.current) return
+    const version = editVersion.current
     setPublishing(true)
     publishPage(id, {
       title: doc.title,
@@ -192,6 +209,7 @@ export default function PageEditor({ id }: { id: number | string }) {
     })
       .then(async () => {
         setDoc((d) => (d ? { ...d, _status: 'published' } : d))
+        if (version === editVersion.current) setDirty(false)
         try {
           const s = await triggerRebuild()
           applyBuild(s)
@@ -228,6 +246,7 @@ export default function PageEditor({ id }: { id: number | string }) {
         dirty={dirty}
         build={build}
         publishing={publishing}
+        saving={saving}
         onPreview={previewNow}
         onSave={saveNow}
         onPublish={publishNow}

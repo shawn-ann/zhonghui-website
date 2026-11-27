@@ -60,6 +60,39 @@ describe('PageEditor explicit save', () => {
     fireEvent.click(screen.getByText('保存'))
     await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
     expect(vi.mocked(api.savePage).mock.calls[0][0]).toBe(1)
+    const blocks = vi.mocked(api.savePage).mock.calls[0][1].blocks as any[]
+    expect(blocks[0]).toMatchObject({ blockType: 'heading', title: '新标题' })
+  })
+
+  it('ignores repeated save clicks while a save is in flight', async () => {
+    vi.mocked(api.savePage).mockImplementation(() => new Promise<void>(() => {}))
+    await renderAndEdit()
+    const button = screen.getByText('保存')
+    fireEvent.click(button)
+    fireEvent.click(button)
+    await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
+  })
+
+  it('clears unsaved state after publishing', async () => {
+    vi.mocked(api.publishPage).mockResolvedValue()
+    vi.mocked(api.triggerRebuild).mockResolvedValue({ status: 'success' } as any)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('发布'))
+    await waitFor(() => expect(screen.queryByText(/未保存/)).toBeNull())
+  })
+
+  it('keeps dirty when editing during publish', async () => {
+    let resolvePublish: () => void = () => {}
+    vi.mocked(api.publishPage).mockImplementation(
+      () => new Promise<void>((resolve) => { resolvePublish = resolve }),
+    )
+    vi.mocked(api.triggerRebuild).mockResolvedValue({ status: 'success' } as any)
+    const input = await renderAndEdit()
+    fireEvent.click(screen.getByText('发布'))
+    fireEvent.change(input, { target: { value: '发布中又改了' } })
+    resolvePublish()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.getByText(/未保存/)).toBeTruthy()
   })
 
   it('keeps dirty when editing during an in-flight save', async () => {
