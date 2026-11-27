@@ -158,6 +158,30 @@ export default function PageEditor({ id }: { id: number | string }) {
       .catch((e) => notify('error', `保存失败：${e instanceof Error ? e.message : '未知错误'}`))
   }
 
+  const previewNow = () => {
+    if (!doc) return
+    const url = `/preview/pages/${id}?t=${Date.now()}`
+    if (!dirty) {
+      window.open(url, '_blank')
+      return
+    }
+    const win = window.open('', '_blank')
+    const navigate = () => {
+      if (win) win.location.href = url
+      else window.open(url, '_blank')
+    }
+    if (!window.confirm('有未保存的修改，是否先保存再预览？')) {
+      navigate()
+      return
+    }
+    persist(doc, editVersion.current)
+      .then(navigate)
+      .catch((e) => {
+        win?.close()
+        notify('error', `保存失败：${e instanceof Error ? e.message : '未知错误'}`)
+      })
+  }
+
   const publishNow = () => {
     if (publishing || build?.status === 'building') return
     setPublishing(true)
@@ -204,7 +228,7 @@ export default function PageEditor({ id }: { id: number | string }) {
         dirty={dirty}
         build={build}
         publishing={publishing}
-        onPreview={() => window.open(`/preview/pages/${id}?t=${Date.now()}`, '_blank')}
+        onPreview={previewNow}
         onSave={saveNow}
         onPublish={publishNow}
       />

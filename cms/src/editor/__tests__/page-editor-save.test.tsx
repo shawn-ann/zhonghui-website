@@ -59,7 +59,7 @@ describe('PageEditor explicit save', () => {
     await renderAndEdit()
     fireEvent.click(screen.getByText('保存'))
     await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
-    expect(api.savePage.mock.calls[0][0]).toBe(1)
+    expect(vi.mocked(api.savePage).mock.calls[0][0]).toBe(1)
   })
 
   it('keeps dirty when editing during an in-flight save', async () => {
@@ -74,5 +74,62 @@ describe('PageEditor explicit save', () => {
     resolveSave()
     await new Promise((r) => setTimeout(r, 50))
     expect(screen.getByText(/未保存/)).toBeTruthy()
+  })
+})
+
+describe('PageEditor preview prompt', () => {
+  function mockPreviewWindow() {
+    const win = { location: { href: '' }, close: vi.fn() } as any
+    vi.spyOn(window, 'open').mockReturnValue(win)
+    return win
+  }
+
+  it('opens preview directly when there is nothing to save', async () => {
+    render(<PageEditor id={1} />)
+    await screen.findByText('旧标题')
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const confirm = vi.spyOn(window, 'confirm')
+    fireEvent.click(screen.getByText('预览'))
+    expect(confirm).not.toHaveBeenCalled()
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(String(open.mock.calls[0][0])).toContain('/preview/pages/1')
+  })
+
+  it('saves first when the user confirms', async () => {
+    const win = mockPreviewWindow()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('预览'))
+    await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(win.location.href).toContain('/preview/pages/1'))
+  })
+
+  it('opens preview without saving when the user cancels', async () => {
+    const win = mockPreviewWindow()
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('预览'))
+    await waitFor(() => expect(win.location.href).toContain('/preview/pages/1'))
+    expect(api.savePage).not.toHaveBeenCalled()
+  })
+
+  it('closes the blank tab and shows an error when saving fails', async () => {
+    const win = mockPreviewWindow()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(api.savePage).mockRejectedValue(new Error('boom'))
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('预览'))
+    await waitFor(() => expect(win.close).toHaveBeenCalled())
+    expect(win.location.href).toBe('')
+    expect(screen.getByText(/保存失败：boom/)).toBeTruthy()
+  })
+
+  it('falls back to a normal window.open when the blank tab is blocked', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('预览'))
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(2))
+    expect(String(open.mock.calls[1][0])).toContain('/preview/pages/1')
   })
 })
