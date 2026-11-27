@@ -36,6 +36,13 @@ describe('buildSiteConfig', () => {
     }])
   })
 
+  it('keeps a linkless top-level item without children', () => {
+    const site = buildSiteConfig({
+      items: [{ label: '项目介绍', linkType: 'none' }],
+    }, null)
+    expect(site.menu).toEqual([{ label: '项目介绍', link: '', children: [] }])
+  })
+
   it('resolves case category and external menu links', () => {
     const site = buildSiteConfig({
       items: [

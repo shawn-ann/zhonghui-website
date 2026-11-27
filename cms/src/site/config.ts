@@ -34,6 +34,7 @@ function resolveMenu(
   items: any,
   routes?: Map<string, string>,
   categoryRoutes?: Map<string, string>,
+  depth = 0,
 ): MenuNode[] {
   if (!Array.isArray(items)) return []
   return items.flatMap((item) => {
@@ -46,10 +47,12 @@ function resolveMenu(
     } else if (type === 'external') link = item?.externalUrl || undefined
     else link = pageRoute(item?.page, routes)
 
-    const children = resolveMenu(item?.children, routes, categoryRoutes)
+    const children = resolveMenu(item?.children, routes, categoryRoutes, depth + 1)
     if (!link) {
-      if (!children.length) return []
-      return [{ label: String(item?.label ?? ''), link: '', children }]
+      if (children.length || (type === 'none' && depth === 0)) {
+        return [{ label: String(item?.label ?? ''), link: '', children }]
+      }
+      return []
     }
     return [{
       label: String(item?.label ?? ''),
