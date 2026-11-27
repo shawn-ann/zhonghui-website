@@ -43,7 +43,7 @@ export default function SlugField({ path, field }: { path: string; field: any })
           placeholder="xiaocao"
         />
       </div>
-      <div className="field-description">只能使用小写字母、数字和连字符；发布后修改会自动生成旧链接跳转。</div>
+      <div className="field-description">只能使用小写字母、数字、连字符和下划线；发布后修改会自动生成旧链接跳转。</div>
     </div>
   )
 }

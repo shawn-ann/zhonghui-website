@@ -182,7 +182,7 @@ export interface Page {
   id: number;
   title: string;
   /**
-   * 以 / 开头，如 /about/
+   * 以 / 开头并以 / 结尾；仅小写字母、数字、-、_，如 /about/
    */
   route: string;
   blocks?:
@@ -3541,7 +3541,7 @@ export interface CaseCategory {
   id: number;
   title: string;
   /**
-   * 分类链接的最后一段，只能使用小写字母、数字和连字符，如 study-case
+   * 分类链接的最后一段，只能使用小写字母、数字、连字符和下划线，如 study-case
    */
   slug: string;
   banner?: (number | null) | Media;

@@ -1,5 +1,5 @@
 export const RESERVED_SLUGS = new Set(['page', 'blog'])
-export const SLUG_PATTERN = /^[a-z0-9-]+$/
+export const SLUG_PATTERN = /^[a-z0-9_-]+$/
 
 export interface SlugValidationOptions {
   optional?: boolean
@@ -10,7 +10,7 @@ export interface SlugValidationOptions {
 export function validateCaseSlug(value: unknown, options: SlugValidationOptions = {}): true | string {
   const raw = typeof value === 'string' ? value.trim() : ''
   if (!raw) return options.optional ? true : 'slug 必填'
-  if (!SLUG_PATTERN.test(raw)) return 'slug 只能使用小写字母、数字和连字符'
+  if (!SLUG_PATTERN.test(raw)) return 'slug 只能使用小写字母、数字、连字符和下划线'
   const reserved = options.reserved ?? RESERVED_SLUGS
   if (reserved.has(raw)) return 'slug 不能使用保留字 page/blog'
   return true

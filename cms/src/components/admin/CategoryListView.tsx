@@ -89,7 +89,7 @@ export default function CategoryListView() {
     const title = form.title.trim()
     const slug = form.slug.trim()
     if (!title) { setError('请填写分类名称'); return }
-    if (!/^[a-z0-9-]+$/.test(slug)) { setError('URL 别名只能使用小写字母、数字和连字符'); return }
+    if (!/^[a-z0-9_-]+$/.test(slug)) { setError('URL 别名只能使用小写字母、数字、连字符和下划线'); return }
     setSaving(true)
     setError('')
     try {
@@ -204,7 +204,7 @@ export default function CategoryListView() {
               <label className="zc-field">
                 <span>URL 别名</span>
                 <input value={form.slug} onChange={(e) => patch({ slug: e.target.value })} placeholder="study-case" />
-                <small>分类链接的最后一段，只能使用小写字母、数字和连字符。</small>
+                <small>分类链接的最后一段，只能使用小写字母、数字、连字符和下划线。</small>
               </label>
               <label className="zc-field">
                 <span>分类页副标题</span>

@@ -10,7 +10,7 @@ const slugField = {
   unique: true,
   index: true,
   label: 'URL 别名',
-  admin: { description: '分类链接的最后一段，只能使用小写字母、数字和连字符，如 study-case' },
+  admin: { description: '分类链接的最后一段，只能使用小写字母、数字、连字符和下划线，如 study-case' },
   validate: (value: unknown) => validateCaseSlug(value),
 }
 
