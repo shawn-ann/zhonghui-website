@@ -6,6 +6,7 @@ import * as api from '../api'
 
 vi.mock('../api', () => ({
   getPage: vi.fn(),
+  getPublishedPage: vi.fn(),
   savePage: vi.fn(),
   publishPage: vi.fn(),
   listMedia: vi.fn(),
@@ -35,6 +36,7 @@ async function renderAndEdit() {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(api.getPage).mockResolvedValue(doc as any)
+  vi.mocked(api.getPublishedPage).mockResolvedValue({ ...doc, _status: 'published' } as any)
   vi.mocked(api.listPages).mockResolvedValue([])
   vi.mocked(api.listCases).mockResolvedValue([])
   vi.mocked(api.getSiteConfig).mockResolvedValue(undefined as any)
@@ -206,5 +208,48 @@ describe('PageEditor preview prompt', () => {
     await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(open).toHaveBeenCalledTimes(2))
     expect(String(open.mock.calls[1][0])).toContain('/preview/pages/1')
+  })
+})
+
+describe('PageEditor restore published', () => {
+  it('restores the published content as a draft', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const published = {
+      ...doc,
+      _status: 'published' as const,
+      blocks: [{ type: 'heading' as const, _id: 'p1', title: '已发布标题' }],
+    }
+    vi.mocked(api.getPublishedPage).mockResolvedValue(published as any)
+    vi.mocked(api.getPage)
+      .mockResolvedValueOnce(doc as any)
+      .mockResolvedValueOnce(published as any)
+
+    render(<PageEditor id={1} />)
+    fireEvent.click(await screen.findByText('旧标题'))
+    fireEvent.click(screen.getByText('恢复发布版'))
+
+    await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
+    const saved = vi.mocked(api.savePage).mock.calls[0][1].blocks as any[]
+    expect(saved[0]).toMatchObject({ title: '已发布标题' })
+    await waitFor(() => expect(screen.getByText('已发布标题')).toBeTruthy())
+  })
+
+  it('does nothing when the confirmation is cancelled', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    render(<PageEditor id={1} />)
+    fireEvent.click(await screen.findByText('旧标题'))
+    fireEvent.click(screen.getByText('恢复发布版'))
+    expect(api.getPublishedPage).not.toHaveBeenCalled()
+    expect(api.savePage).not.toHaveBeenCalled()
+  })
+
+  it('shows an error when the published version cannot be read', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(api.getPublishedPage).mockRejectedValue(new Error('该页面还没有已发布版本'))
+    render(<PageEditor id={1} />)
+    fireEvent.click(await screen.findByText('旧标题'))
+    fireEvent.click(screen.getByText('恢复发布版'))
+    await waitFor(() => expect(screen.getByText(/恢复失败：该页面还没有已发布版本/)).toBeTruthy())
+    expect(api.savePage).not.toHaveBeenCalled()
   })
 })

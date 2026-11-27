@@ -32,6 +32,11 @@ export async function getPage(id: number | string): Promise<EditorDoc> {
   const data = await j(res)
   return docToEditorDoc((data as { doc?: unknown }).doc ?? data)
 }
+export async function getPublishedPage(id: number | string): Promise<EditorDoc> {
+  const res = await fetch(`/api/pages/${id}?draft=false&depth=1`, { credentials: 'include' })
+  const data = await j(res)
+  return docToEditorDoc((data as { doc?: unknown }).doc ?? data)
+}
 export async function savePage(id: number | string, data: Partial<EditorDoc>): Promise<void> {
   await j(await fetch(`/api/pages/${id}?draft=true`, { method: 'PATCH', headers: json, credentials: 'include', body: JSON.stringify({ ...data, _status: 'draft' }) }))
 }

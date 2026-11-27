@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { getPage, savePage, publishPage, listMedia, listCases } from '../api'
+import { getPage, getPublishedPage, savePage, publishPage, listMedia, listCases } from '../api'
 import { docToEditorDoc } from '../map'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -12,6 +12,15 @@ describe('editor api', () => {
     expect(fetchMock.mock.calls[0][0]).toContain('/api/pages/1?draft=true')
     expect(fetchMock.mock.calls[0][1]?.credentials).toBe('include')
     expect(doc.title).toBe('T')
+  })
+  it('getPublishedPage fetches without draft', async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify({
+      doc: { id: 1, title: '已发布', route: '/', _status: 'published', blocks: [] },
+    }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const doc = await getPublishedPage(1)
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/pages/1?draft=false&depth=1')
+    expect(doc._status).toBe('published')
   })
   it('savePage PATCHes', async () => {
     const fetchMock = vi.fn(async (_u: string, _init: any) => new Response('{}', { status: 200 }))

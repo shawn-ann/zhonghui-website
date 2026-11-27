@@ -6,7 +6,7 @@ import Canvas from './Canvas'
 import PropertyPanel from './PropertyPanel'
 import TopBar from './TopBar'
 import { BLOCKS, makeDefaultBlock, type DefaultMedia } from './blocks'
-import { getPage, savePage, publishPage, listMedia, listPages, listCases, getSiteConfig, getBuildStatus, triggerRebuild, type MediaItem, type PageSummary, type CaseSummary, type BuildStatus } from './api'
+import { getPage, getPublishedPage, savePage, publishPage, listMedia, listPages, listCases, getSiteConfig, getBuildStatus, triggerRebuild, type MediaItem, type PageSummary, type CaseSummary, type BuildStatus } from './api'
 import {
   addBlock, ensureIds, moveBlock, newId,
   findPath, getAtPath, updateAtPath, removeAtPath, insertInto,
@@ -28,6 +28,7 @@ export default function PageEditor({ id }: { id: number | string }) {
   const [build, setBuild] = useState<BuildStatus>()
   const [publishing, setPublishing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [restoring, setRestoring] = useState(false)
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const buildRef = useRef<BuildStatus | undefined>(undefined)
   const pollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -36,6 +37,7 @@ export default function PageEditor({ id }: { id: number | string }) {
   const defaults = useRef<DefaultMedia>({})
   const editVersion = useRef(0)
   const savingRef = useRef(false)
+  const restoringRef = useRef(false)
   const previewChannel = useRef<BroadcastChannel | null>(null)
 
   useEffect(() => {
@@ -164,7 +166,7 @@ export default function PageEditor({ id }: { id: number | string }) {
   }
 
   const saveNow = () => {
-    if (savingRef.current) return
+    if (savingRef.current || restoringRef.current) return
     persistSafely(doc, editVersion.current)
       .then(() => notify('success', '保存成功'))
       .catch((e) => notify('error', `保存失败：${e instanceof Error ? e.message : '未知错误'}`))
@@ -172,8 +174,8 @@ export default function PageEditor({ id }: { id: number | string }) {
 
   const previewNow = () => {
     if (!doc) return
-    if (savingRef.current) {
-      notify('error', '正在保存，请稍候再预览')
+    if (savingRef.current || restoringRef.current) {
+      notify('error', restoringRef.current ? '正在恢复，请稍候再预览' : '正在保存，请稍候再预览')
       return
     }
     const url = `/preview/pages/${id}?t=${Date.now()}`
@@ -199,7 +201,7 @@ export default function PageEditor({ id }: { id: number | string }) {
   }
 
   const publishNow = () => {
-    if (publishing || build?.status === 'building' || savingRef.current) return
+    if (publishing || build?.status === 'building' || savingRef.current || restoringRef.current) return
     if (dirty && !window.confirm('有未保存的修改，发布将同时保存并发布当前内容，是否继续？')) return
     const version = editVersion.current
     setPublishing(true)
@@ -233,6 +235,29 @@ export default function PageEditor({ id }: { id: number | string }) {
       .finally(() => setPublishing(false))
   }
 
+  const restorePublished = async () => {
+    if (restoringRef.current || savingRef.current || publishing) return
+    if (!window.confirm('恢复到当前已发布版本？当前草稿内容将被覆盖。')) return
+    restoringRef.current = true
+    setRestoring(true)
+    try {
+      const published = await getPublishedPage(id)
+      if (published._status && published._status !== 'published') {
+        throw new Error('该页面还没有已发布版本')
+      }
+      await persistSafely(published)
+      const next = await getPage(id)
+      setDoc({ ...next, blocks: ensureIds(next.blocks) })
+      setDirty(false)
+      notify('success', '已恢复到发布版本')
+    } catch (e) {
+      notify('error', `恢复失败：${e instanceof Error ? e.message : '未知错误'}`)
+    } finally {
+      restoringRef.current = false
+      setRestoring(false)
+    }
+  }
+
   return (
     <div className="ed-root">
       {toast ? (
@@ -248,6 +273,8 @@ export default function PageEditor({ id }: { id: number | string }) {
         build={build}
         publishing={publishing}
         saving={saving}
+        restoring={restoring}
+        onRestore={restorePublished}
         onPreview={previewNow}
         onSave={saveNow}
         onPublish={publishNow}
