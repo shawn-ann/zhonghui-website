@@ -232,6 +232,74 @@ describe('PageEditor restore published', () => {
     const saved = vi.mocked(api.savePage).mock.calls[0][1].blocks as any[]
     expect(saved[0]).toMatchObject({ title: '已发布标题' })
     await waitFor(() => expect(screen.getByText('已发布标题')).toBeTruthy())
+    expect(screen.queryByText(/未保存/)).toBeNull()
+  })
+
+  it('rejects a response that is not published', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(api.getPublishedPage).mockResolvedValue({ ...doc, _status: 'draft' } as any)
+    render(<PageEditor id={1} />)
+    fireEvent.click(await screen.findByText('旧标题'))
+    fireEvent.click(screen.getByText('恢复发布版'))
+    await waitFor(() => expect(screen.getByText(/恢复失败：该页面还没有已发布版本/)).toBeTruthy())
+    expect(api.savePage).not.toHaveBeenCalled()
+  })
+
+  it('keeps the edited content and dirty state when the write fails', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(api.savePage).mockRejectedValue(new Error('route taken'))
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('恢复发布版'))
+    await waitFor(() => expect(screen.getByText(/恢复失败：route taken/)).toBeTruthy())
+    expect(screen.getByDisplayValue('新标题')).toBeTruthy()
+    expect(screen.getByText(/未保存/)).toBeTruthy()
+  })
+
+  it('keeps edits made while the restore is in flight', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    let resolvePublished: (value: any) => void = () => {}
+    vi.mocked(api.getPublishedPage).mockImplementation(
+      () => new Promise((resolve) => { resolvePublished = resolve }),
+    )
+    const input = await renderAndEdit()
+    fireEvent.click(screen.getByText('恢复发布版'))
+    fireEvent.change(input, { target: { value: '恢复期间修改' } })
+    resolvePublished({
+      ...doc,
+      _status: 'published',
+      blocks: [{ type: 'heading', _id: 'p1', title: '已发布标题' }],
+    })
+    await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.getByText(/恢复期间的修改仍在编辑器中/)).toBeTruthy())
+    expect(screen.getByDisplayValue('恢复期间修改')).toBeTruthy()
+    expect(screen.getByText(/未保存/)).toBeTruthy()
+    expect(api.getPage).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a reload failure without pretending the editor is clean', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(api.getPage)
+      .mockResolvedValueOnce(doc as any)
+      .mockRejectedValueOnce(new Error('reload failed'))
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('恢复发布版'))
+    await waitFor(() => expect(screen.getByText(/已写入草稿，但重新加载失败/)).toBeTruthy())
+    expect(screen.getByText(/未保存/)).toBeTruthy()
+  })
+
+  it('ignores save while a restore is in flight', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    let resolvePublished: (value: any) => void = () => {}
+    vi.mocked(api.getPublishedPage).mockImplementation(
+      () => new Promise((resolve) => { resolvePublished = resolve }),
+    )
+    render(<PageEditor id={1} />)
+    fireEvent.click(await screen.findByText('旧标题'))
+    fireEvent.click(screen.getByText('恢复发布版'))
+    fireEvent.click(screen.getByText('保存'))
+    expect(api.savePage).not.toHaveBeenCalled()
+    resolvePublished({ ...doc, _status: 'published' })
+    await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
   })
 
   it('does nothing when the confirmation is cancelled', async () => {

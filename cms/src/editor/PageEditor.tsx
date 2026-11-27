@@ -238,20 +238,39 @@ export default function PageEditor({ id }: { id: number | string }) {
   const restorePublished = async () => {
     if (restoringRef.current || savingRef.current || publishing) return
     if (!window.confirm('恢复到当前已发布版本？当前草稿内容将被覆盖。')) return
+    const version = editVersion.current
     restoringRef.current = true
     setRestoring(true)
+    let written = false
     try {
       const published = await getPublishedPage(id)
       if (published._status && published._status !== 'published') {
         throw new Error('该页面还没有已发布版本')
       }
-      await persistSafely(published)
+      savingRef.current = true
+      setSaving(true)
+      try {
+        await persist(published, version)
+      } finally {
+        savingRef.current = false
+        setSaving(false)
+      }
+      written = true
+      if (version !== editVersion.current) {
+        notify('success', '已恢复发布版本；恢复期间的修改仍在编辑器中，请确认后保存')
+        return
+      }
       const next = await getPage(id)
       setDoc({ ...next, blocks: ensureIds(next.blocks) })
       setDirty(false)
-      notify('success', '已恢复到发布版本')
+      notify('success', '已恢复到发布版本，尚未上线，请预览后发布')
     } catch (e) {
-      notify('error', `恢复失败：${e instanceof Error ? e.message : '未知错误'}`)
+      if (written) {
+        setDirty(true)
+        notify('error', '已写入草稿，但重新加载失败，请刷新页面')
+      } else {
+        notify('error', `恢复失败：${e instanceof Error ? e.message : '未知错误'}`)
+      }
     } finally {
       restoringRef.current = false
       setRestoring(false)
