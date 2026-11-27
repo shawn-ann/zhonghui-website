@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validatePageRoute } from '../pageRoute'
-import { normalizePageRoute } from '../../components/pageCopy'
+import { normalizePageRoute, resolvePageRouteInput, validatePageRoute } from '../pageRoute'
 
 const ILLEGAL = '路由只能使用小写字母、数字、-、_，分段之间用 / 分隔'
 
@@ -31,5 +30,16 @@ describe('validatePageRoute', () => {
   it('validates list-view input after normalization', () => {
     expect(validatePageRoute(normalizePageRoute('about'))).toBe(true)
     expect(validatePageRoute(normalizePageRoute('/About/'))).toBe(ILLEGAL)
+  })
+
+  it('rejects blank list-view input instead of treating it as root', () => {
+    expect(resolvePageRouteInput('')).toEqual({ error: '路由必填' })
+    expect(resolvePageRouteInput('   ')).toEqual({ error: '路由必填' })
+  })
+
+  it('normalizes and validates list-view input', () => {
+    expect(resolvePageRouteInput('about')).toEqual({ route: '/about/' })
+    expect(resolvePageRouteInput('//about//')).toEqual({ route: '/about/' })
+    expect(resolvePageRouteInput('/About/')).toEqual({ error: ILLEGAL })
   })
 })

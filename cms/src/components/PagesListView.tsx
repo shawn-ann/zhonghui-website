@@ -3,8 +3,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import './pages-list.css'
 import { AdminPageHeader } from './admin/AdminPageHeader'
 import { formatBeijingTime } from '../lib/datetime'
-import { normalizePageRoute, suggestCopyRoute, withoutBlockIds } from './pageCopy'
-import { validatePageRoute } from '../lib/pageRoute'
+import { suggestCopyRoute, withoutBlockIds } from './pageCopy'
+import { resolvePageRouteInput } from '../lib/pageRoute'
 
 interface PageRow {
   id: number | string
@@ -63,10 +63,10 @@ export default function PagesListView() {
   const saveModal = async () => {
     if (!modal || saving) return
     const title = modal.title.trim()
-    const route = normalizePageRoute(modal.route)
     if (!title) { notify('error', '标题不能为空'); return }
-    const routeError = validatePageRoute(route)
-    if (routeError !== true) { notify('error', routeError); return }
+    const resolved = resolvePageRouteInput(modal.route)
+    if ('error' in resolved) { notify('error', resolved.error); return }
+    const route = resolved.route
     setSaving(true)
     try {
       if (modal.mode === 'create') {
@@ -291,7 +291,7 @@ export default function PagesListView() {
                 placeholder="/about/"
                 onChange={(e) => setModal({ ...modal, route: e.target.value })}
               />
-              <small>仅小写字母、数字、-、_；以 / 开头，保存时自动补齐结尾 /。</small>
+              <small>仅小写字母、数字、-、_；保存时自动补齐首尾 /。</small>
             </label>
             <div className="pl-modal-actions">
               <button type="button" className="zc-btn secondary" onClick={() => !saving && setModal(null)}>取消</button>

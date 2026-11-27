@@ -1,9 +1,6 @@
-export function normalizePageRoute(value: string): string {
-  const v = value.trim()
-  if (!v) return '/'
-  const clean = v.replace(/^\/+/, '').replace(/\/+$/, '')
-  return clean ? `/${clean}/` : '/'
-}
+export { normalizePageRoute } from '../lib/pageRoute'
+
+import { normalizePageRoute } from '../lib/pageRoute'
 
 export function suggestCopyRoute(route: string, pages: Array<{ route: string }>): string {
   const base = normalizePageRoute(route).replace(/\/$/, '')
