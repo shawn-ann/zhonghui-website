@@ -33,7 +33,6 @@ export default function PageEditor({ id }: { id: number | string }) {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const urlToId = useRef<Map<string, number | string>>(new Map())
   const defaults = useRef<DefaultMedia>({})
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const editVersion = useRef(0)
   const previewChannel = useRef<BroadcastChannel | null>(null)
 
@@ -68,7 +67,6 @@ export default function PageEditor({ id }: { id: number | string }) {
   }, [])
 
   useEffect(() => () => {
-    clearTimeout(timer.current)
     clearTimeout(toastTimer.current)
   }, [])
 
@@ -124,20 +122,14 @@ export default function PageEditor({ id }: { id: number | string }) {
     [id],
   )
 
-  const update = useCallback(
-    (blocks: Block[]) => {
-      setDoc((d) => {
-        if (!d) return d
-        const next = { ...d, blocks }
-        const version = ++editVersion.current
-        setDirty(true)
-        clearTimeout(timer.current)
-        timer.current = setTimeout(() => { void persist(next, version).catch(() => {}) }, 800)
-        return next
-      })
-    },
-    [persist],
-  )
+  const update = useCallback((blocks: Block[]) => {
+    setDoc((d) => {
+      if (!d) return d
+      editVersion.current += 1
+      setDirty(true)
+      return { ...d, blocks }
+    })
+  }, [])
 
   const onPickMedia = useCallback((item: MediaItem) => {
     if (item.url) urlToId.current.set(item.url, item.id)
@@ -161,7 +153,6 @@ export default function PageEditor({ id }: { id: number | string }) {
   }
 
   const saveNow = () => {
-    clearTimeout(timer.current)
     persist(doc, editVersion.current)
       .then(() => notify('success', '保存成功'))
       .catch((e) => notify('error', `保存失败：${e instanceof Error ? e.message : '未知错误'}`))
@@ -170,7 +161,6 @@ export default function PageEditor({ id }: { id: number | string }) {
   const publishNow = () => {
     if (publishing || build?.status === 'building') return
     setPublishing(true)
-    clearTimeout(timer.current)
     publishPage(id, {
       title: doc.title,
       route: doc.route,
