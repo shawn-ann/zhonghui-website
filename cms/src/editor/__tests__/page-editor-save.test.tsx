@@ -73,7 +73,37 @@ describe('PageEditor explicit save', () => {
     await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
   })
 
+  it('asks before publishing unsaved changes', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(api.publishPage).mockResolvedValue()
+    vi.mocked(api.triggerRebuild).mockResolvedValue({ status: 'success' } as any)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('发布'))
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('未保存'))
+    await waitFor(() => expect(api.publishPage).toHaveBeenCalledTimes(1))
+  })
+
+  it('does not publish when the unsaved prompt is cancelled', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('发布'))
+    expect(api.publishPage).not.toHaveBeenCalled()
+    expect(screen.getByText(/未保存/)).toBeTruthy()
+  })
+
+  it('publishes without prompting when there are no unsaved changes', async () => {
+    const confirm = vi.spyOn(window, 'confirm')
+    vi.mocked(api.publishPage).mockResolvedValue()
+    vi.mocked(api.triggerRebuild).mockResolvedValue({ status: 'success' } as any)
+    render(<PageEditor id={1} />)
+    await screen.findByText('旧标题')
+    fireEvent.click(screen.getByText('发布'))
+    expect(confirm).not.toHaveBeenCalled()
+    await waitFor(() => expect(api.publishPage).toHaveBeenCalledTimes(1))
+  })
+
   it('clears unsaved state after publishing', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(api.publishPage).mockResolvedValue()
     vi.mocked(api.triggerRebuild).mockResolvedValue({ status: 'success' } as any)
     await renderAndEdit()
@@ -83,6 +113,7 @@ describe('PageEditor explicit save', () => {
 
   it('keeps dirty when editing during publish', async () => {
     let resolvePublish: () => void = () => {}
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(api.publishPage).mockImplementation(
       () => new Promise<void>((resolve) => { resolvePublish = resolve }),
     )
@@ -128,6 +159,15 @@ describe('PageEditor preview prompt', () => {
     expect(String(open.mock.calls[0][0])).toContain('/preview/pages/1')
   })
 
+  it('asks before opening the preview tab', async () => {
+    const open = vi.spyOn(window, 'open')
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    open.mockReturnValue({ location: { href: '' }, close: vi.fn() } as any)
+    await renderAndEdit()
+    fireEvent.click(screen.getByText('预览'))
+    expect(confirm.mock.invocationCallOrder[0]).toBeLessThan(open.mock.invocationCallOrder[0])
+  })
+
   it('saves first when the user confirms', async () => {
     const win = mockPreviewWindow()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
@@ -138,12 +178,13 @@ describe('PageEditor preview prompt', () => {
   })
 
   it('opens preview without saving when the user cancels', async () => {
-    const win = mockPreviewWindow()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
     vi.spyOn(window, 'confirm').mockReturnValue(false)
     await renderAndEdit()
     fireEvent.click(screen.getByText('预览'))
-    await waitFor(() => expect(win.location.href).toContain('/preview/pages/1'))
     expect(api.savePage).not.toHaveBeenCalled()
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(String(open.mock.calls[0][0])).toContain('/preview/pages/1')
   })
 
   it('closes the blank tab and shows an error when saving fails', async () => {
@@ -159,9 +200,10 @@ describe('PageEditor preview prompt', () => {
 
   it('falls back to a normal window.open when the blank tab is blocked', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     await renderAndEdit()
     fireEvent.click(screen.getByText('预览'))
+    await waitFor(() => expect(api.savePage).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(open).toHaveBeenCalledTimes(2))
     expect(String(open.mock.calls[1][0])).toContain('/preview/pages/1')
   })

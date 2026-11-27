@@ -181,14 +181,14 @@ export default function PageEditor({ id }: { id: number | string }) {
       window.open(url, '_blank')
       return
     }
+    if (!window.confirm('有未保存的修改，是否先保存再预览？')) {
+      window.open(url, '_blank')
+      return
+    }
     const win = window.open('', '_blank')
     const navigate = () => {
       if (win) win.location.href = url
       else window.open(url, '_blank')
-    }
-    if (!window.confirm('有未保存的修改，是否先保存再预览？')) {
-      navigate()
-      return
     }
     persistSafely(doc, editVersion.current)
       .then(navigate)
@@ -200,6 +200,7 @@ export default function PageEditor({ id }: { id: number | string }) {
 
   const publishNow = () => {
     if (publishing || build?.status === 'building' || savingRef.current) return
+    if (dirty && !window.confirm('有未保存的修改，发布将同时保存并发布当前内容，是否继续？')) return
     const version = editVersion.current
     setPublishing(true)
     publishPage(id, {
