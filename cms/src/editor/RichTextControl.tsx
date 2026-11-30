@@ -615,6 +615,7 @@ function LineHeightPlugin() {
 function normalizeLinks(value: any): any {
   if (!value || typeof value !== 'object') return value
   const node = { ...value }
+  if (node.root && typeof node.root === 'object') node.root = normalizeLinks(node.root)
   if (node.type === 'link' && !node.url && node.fields?.url) {
     node.url = node.fields.url
     node.target = node.fields.newTab ? '_blank' : (node.target ?? null)

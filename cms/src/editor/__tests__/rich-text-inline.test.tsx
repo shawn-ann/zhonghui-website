@@ -39,6 +39,29 @@ describe('RichTextControl inline mode', () => {
     expect(document.body.textContent).toContain('链接')
   })
 
+  it('accepts payload-format link nodes', () => {
+    const value = {
+      root: {
+        type: 'root', version: 1, direction: null, format: '', indent: 0,
+        children: [{
+          type: 'paragraph', version: 1, direction: null, format: '', indent: 0, textFormat: 0,
+          children: [{
+            type: 'link', version: 3, direction: null, format: '', indent: 0,
+            fields: { url: 'https://example.com', newTab: true },
+            children: [{ type: 'text', version: 1, text: '链接', format: 0, detail: 0, mode: 'normal', style: '' }],
+          }],
+        }],
+      },
+    }
+    try {
+      render(<RichTextControl inline label="正文" value={value} onChange={() => {}} />)
+    } catch (error) {
+      console.log('RENDER ERROR', (error as any)?.errors ?? error)
+      throw error
+    }
+    expect(document.querySelector('.rt-content a')?.getAttribute('href')).toBe('https://example.com')
+  })
+
   it('keeps the modal trigger by default', () => {
     render(<RichTextControl label="正文" value={null} onChange={() => {}} />)
     expect(document.querySelector('.rt-open')).toBeTruthy()
