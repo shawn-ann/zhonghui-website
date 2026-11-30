@@ -341,7 +341,11 @@ footer { background: linear-gradient(124deg, rgba(110,11,62,.62) 0%, rgba(161,18
 .richtext { font-size:16px; color: var(--dark-text); line-height:1.9; }
 .richtext h2 { font-size:28px; color: var(--deep-blue); margin:24px 0 12px; }
 .richtext h3 { font-size:22px; color: var(--deep-blue); margin:20px 0 10px; }
+.richtext h4 { font-size:18px; color: var(--deep-blue); margin:18px 0 8px; }
 .richtext p { margin: 12px 0; }
+.richtext blockquote { margin:16px 0; padding:10px 18px; border-left:3px solid var(--accent); background:var(--light-blue); color:var(--dark-text); }
+.richtext hr { margin:24px 0; border:0; border-top:1px solid #e2d5db; }
+.richtext code { padding:1px 6px; border-radius:4px; background:#f3e6ec; color:var(--deep-blue); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.9em; }
 .richtext ul, .richtext ol { margin: 12px 0 12px 24px; }
 .richtext img { max-width:100%; border-radius:10px; }
 .banner-cover { text-align:center; }

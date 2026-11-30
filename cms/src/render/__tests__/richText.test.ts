@@ -19,6 +19,39 @@ describe('lexicalToHtml', () => {
     expect(lexicalToHtml(undefined)).toBe('')
   })
 
+  it('renders phase-1 text formats and blocks', () => {
+    const text = (value: string, format = 0, style = '') => ({
+      type: 'text', text: value, format, style, detail: 0, mode: 'normal', version: 1,
+    })
+    const state = {
+      root: {
+        type: 'root', direction: null, format: '', indent: 0, version: 1,
+        children: [
+          { type: 'heading', tag: 'h4', direction: null, format: '', indent: 0, version: 1, children: [text('四级标题')] },
+          { type: 'quote', direction: null, format: '', indent: 0, version: 1, children: [text('引用内容')] },
+          { type: 'horizontalrule', version: 1 },
+          {
+            type: 'paragraph', direction: null, format: '', indent: 0, version: 1,
+            children: [
+              text('删除', 4), text('代码', 16), text('下标', 32), text('上标', 64),
+              text('字距', 0, 'letter-spacing: 2px; background-color: #fff3b0'),
+            ],
+          },
+        ],
+      },
+    }
+    const html = lexicalToHtml(state)
+    expect(html).toContain('<h4>四级标题</h4>')
+    expect(html).toContain('<blockquote>引用内容</blockquote>')
+    expect(html).toContain('<hr')
+    expect(html).toContain('text-decoration: line-through')
+    expect(html).toContain('<code>代码</code>')
+    expect(html).toContain('<sub>下标</sub>')
+    expect(html).toContain('<sup>上标</sup>')
+    expect(html).toContain('letter-spacing: 2px')
+    expect(html).toContain('background-color: #fff3b0')
+  })
+
   it('drops dangerous URL from a link node', () => {
     const state = {
       root: {

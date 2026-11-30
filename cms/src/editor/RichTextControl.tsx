@@ -8,52 +8,101 @@ import { ListPlugin } from '@lexical/react/LexicalListPlugin'
 import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin'
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { HeadingNode, QuoteNode, $createHeadingNode } from '@lexical/rich-text'
+import { HeadingNode, QuoteNode, $createHeadingNode, $createQuoteNode, $isQuoteNode } from '@lexical/rich-text'
 import { ListNode, ListItemNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND } from '@lexical/list'
-import { LinkNode, AutoLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
+import { LinkNode, AutoLinkNode, TOGGLE_LINK_COMMAND, $isLinkNode } from '@lexical/link'
 import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection'
-import { $createParagraphNode, $getNodeByKey, $getSelection, $isElementNode, $isRangeSelection, FORMAT_ELEMENT_COMMAND, FORMAT_TEXT_COMMAND, UNDO_COMMAND, REDO_COMMAND } from 'lexical'
+import {
+  $createParagraphNode, $getNodeByKey, $getSelection, $isElementNode, $isRangeSelection,
+  FORMAT_ELEMENT_COMMAND, FORMAT_TEXT_COMMAND, INDENT_CONTENT_COMMAND, OUTDENT_CONTENT_COMMAND,
+  UNDO_COMMAND, REDO_COMMAND,
+} from 'lexical'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@lexical/extension'
 import { ImageRowNode, $insertImageRow } from './ImageRowNode'
 import { ImageNode, $insertImage } from './ImageNode'
 import MediaModal from './MediaModal'
 import { normalizeHexColor } from './colorValue'
+
+const SPACING_PRESETS = ['0.5px', '1px', '2px']
 
 function Toolbar() {
   const [editor] = useLexicalComposerContext()
   const [picker, setPicker] = useState<'image' | 'gallery' | null>(null)
   const [color, setColor] = useState('')
   const [colorText, setColorText] = useState('')
+  const [highlight, setHighlight] = useState('')
+  const [spacing, setSpacing] = useState('')
+  const [spacingInput, setSpacingInput] = useState('')
+  const [customSpacing, setCustomSpacing] = useState(false)
+  const [linkOpen, setLinkOpen] = useState(false)
+  const [linkUrl, setLinkUrl] = useState('')
+  const [linkNewTab, setLinkNewTab] = useState(false)
 
   useEffect(() => {
-    const syncColor = () => {
+    const syncStyles = () => {
       editor.getEditorState().read(() => {
         const selection = $getSelection()
         if (!$isRangeSelection(selection)) return
         const value = normalizeHexColor($getSelectionStyleValueForProperty(selection, 'color', ''))
+        const bg = normalizeHexColor($getSelectionStyleValueForProperty(selection, 'background-color', ''))
+        const rawSpacing = $getSelectionStyleValueForProperty(selection, 'letter-spacing', '')
+        const normalizedSpacing = rawSpacing === 'normal' ? '' : rawSpacing
         setColor(value)
         setColorText(value)
+        setHighlight(bg)
+        setSpacing(normalizedSpacing)
+        if (normalizedSpacing && !SPACING_PRESETS.includes(normalizedSpacing)) {
+          setCustomSpacing(true)
+          setSpacingInput(normalizedSpacing.replace(/px$/, ''))
+        } else {
+          setCustomSpacing(false)
+        }
       })
     }
-    syncColor()
-    return editor.registerUpdateListener(syncColor)
+    syncStyles()
+    return editor.registerUpdateListener(syncStyles)
   }, [editor])
 
-  const format = (value: 'bold' | 'italic' | 'underline') => {
+  const format = (value: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'subscript' | 'superscript') => {
     editor.dispatchCommand(FORMAT_TEXT_COMMAND, value)
   }
-  const block = (type: 'paragraph' | 'h2' | 'h3') => {
+
+  const block = (type: 'paragraph' | 'h2' | 'h3' | 'h4') => {
     editor.update(() => {
       const selection = $getSelection()
       if (!$isRangeSelection(selection)) return
       $setBlocksType(selection, () => (type === 'paragraph' ? $createParagraphNode() : $createHeadingNode(type)))
     })
   }
+
+  const toggleQuote = () => {
+    editor.update(() => {
+      const selection = $getSelection()
+      if (!$isRangeSelection(selection)) return
+      const inQuote = selection.getNodes().some((node) => $isQuoteNode(node) || $isQuoteNode(node.getParent()))
+      $setBlocksType(selection, () => (inQuote ? $createParagraphNode() : $createQuoteNode()))
+    })
+  }
+
+  const horizontalRule = () => {
+    editor.update(() => {
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) selection.insertNodes([$createHorizontalRuleNode()])
+    })
+  }
+
   const list = (type: 'ul' | 'ol') => {
     editor.dispatchCommand(type === 'ul' ? INSERT_UNORDERED_LIST_COMMAND : INSERT_ORDERED_LIST_COMMAND, undefined)
   }
-  const align = (value: 'left' | 'center' | 'right') => {
+
+  const indent = (direction: 'in' | 'out') => {
+    editor.dispatchCommand(direction === 'in' ? INDENT_CONTENT_COMMAND : OUTDENT_CONTENT_COMMAND, undefined)
+  }
+
+  const align = (value: 'left' | 'center' | 'right' | 'justify') => {
     editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, value)
   }
+
   const focusParagraph = (key: string | null) => {
     window.setTimeout(() => {
       editor.focus()
@@ -65,11 +114,52 @@ function Toolbar() {
     }, 50)
   }
 
+  const applyStyle = (patch: Record<string, string | null>) => {
+    editor.update(() => {
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) $patchStyleText(selection, patch)
+    })
+  }
+
   const applyColor = (color: string | null) => {
+    applyStyle({ color })
+  }
+
+  const applyHighlight = (color: string | null) => {
+    applyStyle({ 'background-color': color })
+  }
+
+  const applySpacing = (value: string | null) => {
+    applyStyle({ 'letter-spacing': value })
+    setSpacing(value || '')
+  }
+
+  const onSpacingSelect = (value: string) => {
+    if (value === 'custom') {
+      setCustomSpacing(true)
+      setSpacingInput(spacing.replace(/px$/, '') || '0')
+      return
+    }
+    setCustomSpacing(false)
+    applySpacing(value || null)
+  }
+
+  const commitSpacingInput = () => {
+    const next = Number(spacingInput)
+    if (!Number.isFinite(next) || next < 0) {
+      setSpacingInput(spacing.replace(/px$/, ''))
+      return
+    }
+    applySpacing(next === 0 ? null : `${next}px`)
+    setCustomSpacing(false)
+  }
+
+  const clearFormatting = () => {
     editor.update(() => {
       const selection = $getSelection()
       if (!$isRangeSelection(selection)) return
-      $patchStyleText(selection, { color })
+      selection.setFormat(0)
+      $patchStyleText(selection, { color: null, 'background-color': null, 'letter-spacing': null })
     })
   }
 
@@ -84,17 +174,44 @@ function Toolbar() {
     }
   }
 
-  const link = () => {
-    const url = window.prompt('链接地址（留空取消）')
-    if (url !== null) editor.dispatchCommand(TOGGLE_LINK_COMMAND, url || null)
+  const openLink = () => {
+    editor.getEditorState().read(() => {
+      const selection = $getSelection()
+      if (!$isRangeSelection(selection)) return
+      const link = selection.getNodes()
+        .map((node) => ($isLinkNode(node) ? node : $isLinkNode(node.getParent()) ? node.getParent() : null))
+        .find(Boolean) as LinkNode | null
+      setLinkUrl(link?.getURL() || '')
+      setLinkNewTab(link?.getTarget() === '_blank')
+    })
+    setLinkOpen(true)
   }
+
+  const applyLink = () => {
+    const url = linkUrl.trim()
+    editor.dispatchCommand(TOGGLE_LINK_COMMAND, url
+      ? { url, target: linkNewTab ? '_blank' : null, rel: linkNewTab ? 'noopener noreferrer' : null }
+      : null)
+    setLinkOpen(false)
+  }
+
+  const removeLink = () => {
+    editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
+    setLinkOpen(false)
+  }
+
+  const spacingValue = customSpacing ? 'custom' : (SPACING_PRESETS.includes(spacing) ? spacing : '')
 
   return (
     <>
     <div className="rt-toolbar">
-      <button type="button" onClick={() => format('bold')}><b>B</b></button>
-      <button type="button" onClick={() => format('italic')}><i>I</i></button>
-      <button type="button" onClick={() => format('underline')}><u>U</u></button>
+      <button type="button" onClick={() => format('bold')} title="加粗"><b>B</b></button>
+      <button type="button" onClick={() => format('italic')} title="斜体"><i>I</i></button>
+      <button type="button" onClick={() => format('underline')} title="下划线"><u>U</u></button>
+      <button type="button" onClick={() => format('strikethrough')} title="删除线"><s>S</s></button>
+      <button type="button" onClick={() => format('code')} title="行内代码"><code>{'<>'}</code></button>
+      <button type="button" onClick={() => format('subscript')} title="下标">x₂</button>
+      <button type="button" onClick={() => format('superscript')} title="上标">x²</button>
       <label className="rt-color" title="文字颜色">
         <input
           type="color"
@@ -124,17 +241,69 @@ function Toolbar() {
         />
       </label>
       <button type="button" onClick={() => { setColor(''); setColorText(''); applyColor(null) }} title="清除文字颜色">默认色</button>
+      <label className="rt-highlight" title="文字高亮">
+        <span>高亮</span>
+        <input
+          type="color"
+          value={highlight || '#fff3b0'}
+          onChange={(e) => {
+            const next = normalizeHexColor(e.target.value)
+            setHighlight(next)
+            applyHighlight(next)
+          }}
+        />
+      </label>
+      {highlight ? (
+        <button type="button" onClick={() => { setHighlight(''); applyHighlight(null) }} title="清除高亮">清除高亮</button>
+      ) : null}
+      <label className="rt-spacing" title="字间距">
+        <span>字距</span>
+        <select value={spacingValue} onChange={(e) => onSpacingSelect(e.target.value)}>
+          <option value="">默认</option>
+          <option value="0.5px">0.5px</option>
+          <option value="1px">1px</option>
+          <option value="2px">2px</option>
+          <option value="custom">自定义</option>
+        </select>
+        {customSpacing ? (
+          <input
+            className="rt-spacing-input"
+            type="number"
+            min={0}
+            max={20}
+            step={0.5}
+            value={spacingInput}
+            aria-label="自定义字间距(px)"
+            onChange={(e) => setSpacingInput(e.target.value)}
+            onBlur={commitSpacingInput}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                commitSpacingInput()
+                e.currentTarget.blur()
+              }
+            }}
+          />
+        ) : null}
+      </label>
+      <button type="button" onClick={clearFormatting} title="清除格式">清除格式</button>
       <span className="rt-divider" />
       <button type="button" onClick={() => block('h2')}>H2</button>
       <button type="button" onClick={() => block('h3')}>H3</button>
+      <button type="button" onClick={() => block('h4')}>H4</button>
       <button type="button" onClick={() => block('paragraph')}>正文</button>
+      <button type="button" onClick={toggleQuote} title="引用">引用</button>
+      <button type="button" onClick={horizontalRule} title="分割线">分割线</button>
       <button type="button" onClick={() => align('left')} title="左对齐">左对齐</button>
       <button type="button" onClick={() => align('center')} title="居中">居中</button>
       <button type="button" onClick={() => align('right')} title="右对齐">右对齐</button>
+      <button type="button" onClick={() => align('justify')} title="两端对齐">两端对齐</button>
       <span className="rt-divider" />
       <button type="button" onClick={() => list('ul')}>• 列表</button>
       <button type="button" onClick={() => list('ol')}>1. 列表</button>
-      <button type="button" onClick={link}>链接</button>
+      <button type="button" onClick={() => indent('out')} title="减少缩进">缩进−</button>
+      <button type="button" onClick={() => indent('in')} title="增加缩进">缩进＋</button>
+      <button type="button" onClick={openLink}>链接</button>
       <span className="rt-divider" />
       <button type="button" onClick={() => setPicker('image')}>图片</button>
       <button type="button" onClick={() => setPicker('gallery')}>图集</button>
@@ -142,6 +311,37 @@ function Toolbar() {
       <button type="button" onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}>撤销</button>
       <button type="button" onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}>重做</button>
     </div>
+    {linkOpen ? (
+      <div className="rt-link-modal" role="dialog" aria-label="编辑链接" onClick={() => setLinkOpen(false)}>
+        <div className="rt-link-card" onClick={(e) => e.stopPropagation()}>
+          <b>编辑链接</b>
+          <label>
+            <span>链接地址</span>
+            <input
+              value={linkUrl}
+              placeholder="https://… 或 /about/"
+              autoFocus
+              onChange={(e) => setLinkUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  applyLink()
+                }
+              }}
+            />
+          </label>
+          <label className="rt-link-check">
+            <input type="checkbox" checked={linkNewTab} onChange={(e) => setLinkNewTab(e.target.checked)} />
+            <span>新窗口打开</span>
+          </label>
+          <div className="rt-link-actions">
+            {linkUrl ? <button type="button" className="rt-danger" onClick={removeLink}>取消链接</button> : null}
+            <button type="button" onClick={() => setLinkOpen(false)}>取消</button>
+            <button type="button" className="rt-done" onClick={applyLink}>确定</button>
+          </div>
+        </div>
+      </div>
+    ) : null}
     {picker === 'image' ? (
       <MediaModal
         title="插入图片"
@@ -206,13 +406,15 @@ function Editor({
 }) {
   const initialConfig = useMemo(() => ({
     namespace: 'zhonghui-rich-text',
-    nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, AutoLinkNode, ImageRowNode, ImageNode],
+    nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, AutoLinkNode, ImageRowNode, ImageNode, HorizontalRuleNode],
     onError: (error: Error) => { throw error },
     editorState: value && typeof value === 'object' ? JSON.stringify(value) : undefined,
     theme: {
       paragraph: 'rt-p',
-      heading: { h2: 'rt-h2', h3: 'rt-h3' },
-      text: { bold: 'rt-bold', italic: 'rt-italic', underline: 'rt-underline' },
+      heading: { h2: 'rt-h2', h3: 'rt-h3', h4: 'rt-h4' },
+      quote: 'rt-quote',
+      hr: 'rt-hr',
+      text: { bold: 'rt-bold', italic: 'rt-italic', underline: 'rt-underline', strikethrough: 'rt-strike', code: 'rt-inline-code', subscript: 'rt-sub', superscript: 'rt-sup' },
       list: { ul: 'rt-ul', ol: 'rt-ol', listitem: 'rt-li' },
       link: 'rt-link',
     },

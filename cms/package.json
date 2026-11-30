@@ -22,6 +22,7 @@
     "seed:init": "cross-env NODE_ENV=development tsx scripts/init-site.ts"
   },
   "dependencies": {
+    "@lexical/extension": "^0.50.0",
     "@lexical/link": "^0.50.0",
     "@lexical/list": "^0.50.0",
     "@lexical/react": "^0.50.0",
