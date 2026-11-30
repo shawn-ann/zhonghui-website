@@ -38,7 +38,9 @@
 ## 实现要点
 
 - 继续使用 Lexical；删除线/行内代码/上下标使用现成的 text format，渲染层已支持。
-- 高亮、字号、字间距、行间距通过 `$patchStyleText` 写入内联样式，渲染层原样输出。
+- 高亮、字号、字间距通过 `$patchStyleText` 写入内联样式，渲染层原样输出。
+- 行间距是块级样式：编辑器把文字上的 `line-height` 同步到段落/标题/列表项 DOM；渲染时同时输出到 `<p>/<h*>/<li>/<blockquote>`，避免被父级 `line-height` 覆盖。1.4、1.6 等较小值因此可以生效。
+- 链接同时兼容编辑器格式（`url`）和 Payload 旧格式（`fields.url`），两种格式都能正确渲染。
 - H4、引用、分割线、两端对齐、缩进使用 Lexical 现成节点/命令；分割线使用 `@lexical/extension` 的 `HorizontalRuleNode`。
 - 链接弹窗使用 `TOGGLE_LINK_COMMAND` 的对象形式设置 `target` / `rel`。
 - 不改变数据库中的 Lexical JSON 结构，历史内容无需迁移。
@@ -47,3 +49,4 @@
 
 - 编辑器：新增引用、分割线、H1–H5、行内代码、上下标、字号/字距/行距/高亮控件样式；字号、字距、行距以横向按钮组展示。
 - 正式站：新增 `.richtext h1`、`h4`、`h5`、`blockquote`、`hr`、`code` 样式，沿用现有设计令牌。
+- 行间距通过块级内联样式输出，不依赖新增 CSS 类。

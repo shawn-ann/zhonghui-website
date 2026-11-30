@@ -8,14 +8,15 @@ import { ListPlugin } from '@lexical/react/LexicalListPlugin'
 import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin'
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { HeadingNode, QuoteNode, $createHeadingNode, $createQuoteNode, $isQuoteNode } from '@lexical/rich-text'
-import { ListNode, ListItemNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND } from '@lexical/list'
+import { HeadingNode, QuoteNode, $createHeadingNode, $createQuoteNode, $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'
+import { ListNode, ListItemNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND, $isListItemNode } from '@lexical/list'
 import { LinkNode, AutoLinkNode, TOGGLE_LINK_COMMAND, $isLinkNode } from '@lexical/link'
 import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection'
 import {
-  $createParagraphNode, $getNodeByKey, $getSelection, $isElementNode, $isRangeSelection, $setSelection,
+  $createParagraphNode, $getNodeByKey, $getRoot, $getSelection, $isElementNode, $isParagraphNode,
+  $isRangeSelection, $isTextNode, $setSelection,
   FORMAT_ELEMENT_COMMAND, FORMAT_TEXT_COMMAND, INDENT_CONTENT_COMMAND, OUTDENT_CONTENT_COMMAND,
-  UNDO_COMMAND, REDO_COMMAND, type RangeSelection,
+  UNDO_COMMAND, REDO_COMMAND, type LexicalEditor, type LexicalNode, type RangeSelection,
 } from 'lexical'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@lexical/extension'
 import { $insertNodeToNearestRoot } from '@lexical/utils'
@@ -560,6 +561,69 @@ function Toolbar() {
   )
 }
 
+function lineHeightIn(node: LexicalNode): string {
+  let value = ''
+  const walk = (current: LexicalNode): boolean => {
+    if ($isTextNode(current)) {
+      const match = /(?:^|;)\s*line-height\s*:\s*([^;]+)/i.exec(current.getStyle())
+      if (match) {
+        value = match[1].trim()
+        return true
+      }
+    }
+    if ($isElementNode(current)) {
+      for (const child of current.getChildren()) {
+        if (walk(child)) return true
+      }
+    }
+    return false
+  }
+  walk(node)
+  return value
+}
+
+function applyLineHeightToDom(editor: LexicalEditor, node: LexicalNode) {
+  if ($isParagraphNode(node) || $isHeadingNode(node) || $isQuoteNode(node) || $isListItemNode(node)) {
+    const element = editor.getElementByKey(node.getKey())
+    if (element) {
+      const value = lineHeightIn(node)
+      if (value) element.style.lineHeight = value
+      else element.style.removeProperty('line-height')
+    }
+  }
+  if ($isElementNode(node)) {
+    for (const child of node.getChildren()) applyLineHeightToDom(editor, child)
+  }
+}
+
+/** 行距是块级样式：把选中文字上的 line-height 同步到段落/标题/列表项本身。 */
+function LineHeightPlugin() {
+  const [editor] = useLexicalComposerContext()
+  useEffect(() => {
+    const apply = () => {
+      editor.getEditorState().read(() => {
+        applyLineHeightToDom(editor, $getRoot())
+      })
+    }
+    apply()
+    return editor.registerUpdateListener(apply)
+  }, [editor])
+  return null
+}
+
+/** 兼容 Payload 旧链接格式（fields.url）与 Lexical LinkNode 格式（url）。 */
+function normalizeLinks(value: any): any {
+  if (!value || typeof value !== 'object') return value
+  const node = { ...value }
+  if (node.type === 'link' && !node.url && node.fields?.url) {
+    node.url = node.fields.url
+    node.target = node.fields.newTab ? '_blank' : (node.target ?? null)
+    node.rel = node.fields.newTab ? 'noopener noreferrer' : (node.rel ?? null)
+  }
+  if (Array.isArray(node.children)) node.children = node.children.map(normalizeLinks)
+  return node
+}
+
 const EMPTY_STATE = {
   root: {
     type: 'root', version: 1, direction: null, format: '', indent: 0,
@@ -573,7 +637,7 @@ const EMPTY_STATE = {
 function ValueSyncPlugin({ value }: { value: unknown }) {
   const [editor] = useLexicalComposerContext()
   useEffect(() => {
-    const next = value && typeof value === 'object' ? value : EMPTY_STATE
+    const next = value && typeof value === 'object' ? normalizeLinks(value) : EMPTY_STATE
     const current = editor.getEditorState().toJSON()
     if (JSON.stringify(next) === JSON.stringify(current)) return
     editor.setEditorState(editor.parseEditorState(JSON.stringify(next)))
@@ -592,7 +656,7 @@ function Editor({
     namespace: 'zhonghui-rich-text',
     nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, AutoLinkNode, ImageRowNode, ImageNode, HorizontalRuleNode],
     onError: (error: Error) => { throw error },
-    editorState: value && typeof value === 'object' ? JSON.stringify(value) : undefined,
+    editorState: value && typeof value === 'object' ? JSON.stringify(normalizeLinks(value)) : undefined,
     theme: {
       paragraph: 'rt-p',
       heading: { h1: 'rt-h1', h2: 'rt-h2', h3: 'rt-h3', h4: 'rt-h4', h5: 'rt-h5' },
@@ -614,6 +678,7 @@ function Editor({
           ErrorBoundary={({ children }) => <>{children}</>}
         />
         <ValueSyncPlugin value={value} />
+        <LineHeightPlugin />
         <HistoryPlugin />
         <ListPlugin />
         <LinkPlugin />
