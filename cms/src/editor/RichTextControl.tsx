@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { LexicalComposer } from '@lexical/react/LexicalComposer'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
@@ -13,9 +13,9 @@ import { ListNode, ListItemNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_L
 import { LinkNode, AutoLinkNode, TOGGLE_LINK_COMMAND, $isLinkNode } from '@lexical/link'
 import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection'
 import {
-  $createParagraphNode, $getNodeByKey, $getSelection, $isElementNode, $isRangeSelection,
+  $createParagraphNode, $getNodeByKey, $getSelection, $isElementNode, $isRangeSelection, $setSelection,
   FORMAT_ELEMENT_COMMAND, FORMAT_TEXT_COMMAND, INDENT_CONTENT_COMMAND, OUTDENT_CONTENT_COMMAND,
-  UNDO_COMMAND, REDO_COMMAND,
+  UNDO_COMMAND, REDO_COMMAND, type RangeSelection,
 } from 'lexical'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@lexical/extension'
 import { $insertNodeToNearestRoot } from '@lexical/utils'
@@ -95,6 +95,23 @@ function Toolbar() {
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
   const [linkNewTab, setLinkNewTab] = useState(false)
+  const savedSelection = useRef<RangeSelection | null>(null)
+
+  useEffect(() => {
+    return editor.registerUpdateListener(({ editorState }) => {
+      editorState.read(() => {
+        const selection = $getSelection()
+        if ($isRangeSelection(selection)) savedSelection.current = selection.clone()
+      })
+    })
+  }, [editor])
+
+  const rememberSelection = () => {
+    editor.getEditorState().read(() => {
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) savedSelection.current = selection.clone()
+    })
+  }
 
   useEffect(() => {
     const syncStyles = () => {
@@ -189,9 +206,13 @@ function Toolbar() {
   }
 
   const applyStyle = (patch: Record<string, string | null>) => {
+    const saved = savedSelection.current
     editor.update(() => {
-      const selection = $getSelection()
-      if ($isRangeSelection(selection)) $patchStyleText(selection, patch)
+      const current = $getSelection()
+      const selection = $isRangeSelection(current) ? current : saved
+      if (!selection) return
+      if (!$isRangeSelection(current)) $setSelection(selection)
+      $patchStyleText(selection, patch)
     })
   }
 
@@ -216,6 +237,7 @@ function Toolbar() {
     }
     applySpacing(next === 0 ? null : `${next}px`)
     setCustomSpacing(false)
+    editor.focus()
   }
 
   const applyFontSize = (value: string | null) => {
@@ -231,6 +253,7 @@ function Toolbar() {
     }
     applyFontSize(`${next}px`)
     setCustomFontSize(false)
+    editor.focus()
   }
 
   const applyLineHeight = (value: string | null) => {
@@ -246,12 +269,16 @@ function Toolbar() {
     }
     applyLineHeight(String(next))
     setCustomLineHeight(false)
+    editor.focus()
   }
 
   const clearFormatting = () => {
+    const saved = savedSelection.current
     editor.update(() => {
-      const selection = $getSelection()
-      if (!$isRangeSelection(selection)) return
+      const current = $getSelection()
+      const selection = $isRangeSelection(current) ? current : saved
+      if (!selection) return
+      if (!$isRangeSelection(current)) $setSelection(selection)
       selection.setFormat(0)
       $patchStyleText(selection, {
         color: null, 'background-color': null, 'letter-spacing': null, 'font-size': null, 'line-height': null,
@@ -298,7 +325,13 @@ function Toolbar() {
 
   return (
     <>
-    <div className="rt-toolbar">
+    <div
+      className="rt-toolbar"
+      onMouseDown={(e) => {
+        rememberSelection()
+        if ((e.target as HTMLElement).closest('button')) e.preventDefault()
+      }}
+    >
       <button type="button" onClick={() => format('bold')} title="加粗"><b>B</b></button>
       <button type="button" onClick={() => format('italic')} title="斜体"><i>I</i></button>
       <button type="button" onClick={() => format('underline')} title="下划线"><u>U</u></button>
@@ -310,6 +343,7 @@ function Toolbar() {
         <input
           type="color"
           value={color || '#5A4A52'}
+          onMouseDown={rememberSelection}
           onChange={(e) => {
             const next = normalizeHexColor(e.target.value)
             setColor(next)
@@ -323,6 +357,7 @@ function Toolbar() {
           placeholder="默认色"
           aria-label="文字颜色色号"
           spellCheck={false}
+          onFocus={rememberSelection}
           onChange={(e) => setColorText(e.target.value)}
           onBlur={commitColorText}
           onKeyDown={(e) => {
@@ -340,6 +375,7 @@ function Toolbar() {
         <input
           type="color"
           value={highlight || '#fff3b0'}
+          onMouseDown={rememberSelection}
           onChange={(e) => {
             const next = normalizeHexColor(e.target.value)
             setHighlight(next)
@@ -359,6 +395,7 @@ function Toolbar() {
         input={fontSizeInput}
         onPick={(value) => { setCustomFontSize(false); applyFontSize(value) }}
         onCustom={() => {
+          rememberSelection()
           setCustomFontSize(true)
           setFontSizeInput(fontSize.replace(/px$/, '') || '16')
         }}
@@ -373,6 +410,7 @@ function Toolbar() {
         input={spacingInput}
         onPick={(value) => { setCustomSpacing(false); applySpacing(value) }}
         onCustom={() => {
+          rememberSelection()
           setCustomSpacing(true)
           setSpacingInput(spacing.replace(/px$/, '') || '0')
         }}
@@ -387,6 +425,7 @@ function Toolbar() {
         input={lineHeightInput}
         onPick={(value) => { setCustomLineHeight(false); applyLineHeight(value) }}
         onCustom={() => {
+          rememberSelection()
           setCustomLineHeight(true)
           setLineHeightInput(lineHeight.replace(/px$/, '') || '1.8')
         }}
