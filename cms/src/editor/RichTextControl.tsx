@@ -29,7 +29,7 @@ const FONT_SIZE_PRESETS = ['14px', '16px', '18px', '24px', '32px']
 const LINE_HEIGHT_PRESETS = ['1.4', '1.6', '1.8', '2']
 
 function StyleGroup({
-  label, presets, value, custom, input, onPick, onCustom, onInput, onCommit,
+  label, presets, value, custom, input, onPick, onCustom, onInput, onInputFocus, onCommit,
 }: {
   label: string
   presets: string[]
@@ -39,6 +39,7 @@ function StyleGroup({
   onPick: (value: string | null) => void
   onCustom: () => void
   onInput: (value: string) => void
+  onInputFocus?: () => void
   onCommit: () => void
 }) {
   return (
@@ -62,6 +63,7 @@ function StyleGroup({
           step={0.5}
           value={input}
           aria-label={`${label}自定义`}
+          onFocus={onInputFocus}
           onChange={(e) => onInput(e.target.value)}
           onBlur={onCommit}
           onKeyDown={(e) => {
@@ -96,12 +98,15 @@ function Toolbar() {
   const [linkUrl, setLinkUrl] = useState('')
   const [linkNewTab, setLinkNewTab] = useState(false)
   const savedSelection = useRef<RangeSelection | null>(null)
+  const editingStyle = useRef(false)
 
   useEffect(() => {
     return editor.registerUpdateListener(({ editorState }) => {
       editorState.read(() => {
         const selection = $getSelection()
-        if ($isRangeSelection(selection)) savedSelection.current = selection.clone()
+        if ($isRangeSelection(selection) && !selection.isCollapsed()) {
+          savedSelection.current = selection.clone()
+        }
       })
     })
   }, [editor])
@@ -109,7 +114,10 @@ function Toolbar() {
   const rememberSelection = () => {
     editor.getEditorState().read(() => {
       const selection = $getSelection()
-      if ($isRangeSelection(selection)) savedSelection.current = selection.clone()
+      if (!$isRangeSelection(selection)) return
+      if (!selection.isCollapsed() || !savedSelection.current) {
+        savedSelection.current = selection.clone()
+      }
     })
   }
 
@@ -128,6 +136,7 @@ function Toolbar() {
         setColor(value)
         setColorText(value)
         setHighlight(bg)
+        if (editingStyle.current) return
         setSpacing(normalizedSpacing)
         if (normalizedSpacing && !SPACING_PRESETS.includes(normalizedSpacing)) {
           setCustomSpacing(true)
@@ -209,10 +218,16 @@ function Toolbar() {
     const saved = savedSelection.current
     editor.update(() => {
       const current = $getSelection()
-      const selection = $isRangeSelection(current) ? current : saved
+      const base = $isRangeSelection(current) ? current : null
+      const selection = base && !base.isCollapsed()
+        ? base
+        : saved && !saved.isCollapsed()
+          ? saved
+          : base
       if (!selection) return
-      if (!$isRangeSelection(current)) $setSelection(selection)
+      if (selection !== current) $setSelection(selection)
       $patchStyleText(selection, patch)
+      savedSelection.current = selection.clone()
     })
   }
 
@@ -230,6 +245,7 @@ function Toolbar() {
   }
 
   const commitSpacingInput = () => {
+    editingStyle.current = false
     const next = Number(spacingInput)
     if (!Number.isFinite(next) || next < 0) {
       setSpacingInput(spacing.replace(/px$/, ''))
@@ -237,7 +253,6 @@ function Toolbar() {
     }
     applySpacing(next === 0 ? null : `${next}px`)
     setCustomSpacing(false)
-    editor.focus()
   }
 
   const applyFontSize = (value: string | null) => {
@@ -246,6 +261,7 @@ function Toolbar() {
   }
 
   const commitFontSizeInput = () => {
+    editingStyle.current = false
     const next = Number(fontSizeInput)
     if (!Number.isFinite(next) || next <= 0) {
       setFontSizeInput(fontSize.replace(/px$/, ''))
@@ -253,7 +269,6 @@ function Toolbar() {
     }
     applyFontSize(`${next}px`)
     setCustomFontSize(false)
-    editor.focus()
   }
 
   const applyLineHeight = (value: string | null) => {
@@ -262,6 +277,7 @@ function Toolbar() {
   }
 
   const commitLineHeightInput = () => {
+    editingStyle.current = false
     const next = Number(lineHeightInput)
     if (!Number.isFinite(next) || next <= 0) {
       setLineHeightInput(lineHeight.replace(/px$/, ''))
@@ -269,20 +285,25 @@ function Toolbar() {
     }
     applyLineHeight(String(next))
     setCustomLineHeight(false)
-    editor.focus()
   }
 
   const clearFormatting = () => {
     const saved = savedSelection.current
     editor.update(() => {
       const current = $getSelection()
-      const selection = $isRangeSelection(current) ? current : saved
+      const base = $isRangeSelection(current) ? current : null
+      const selection = base && !base.isCollapsed()
+        ? base
+        : saved && !saved.isCollapsed()
+          ? saved
+          : base
       if (!selection) return
-      if (!$isRangeSelection(current)) $setSelection(selection)
+      if (selection !== current) $setSelection(selection)
       selection.setFormat(0)
       $patchStyleText(selection, {
         color: null, 'background-color': null, 'letter-spacing': null, 'font-size': null, 'line-height': null,
       })
+      savedSelection.current = selection.clone()
     })
   }
 
@@ -393,13 +414,18 @@ function Toolbar() {
         value={fontSize}
         custom={customFontSize}
         input={fontSizeInput}
-        onPick={(value) => { setCustomFontSize(false); applyFontSize(value) }}
+        onPick={(value) => { editingStyle.current = false; setCustomFontSize(false); applyFontSize(value) }}
         onCustom={() => {
           rememberSelection()
           setCustomFontSize(true)
           setFontSizeInput(fontSize.replace(/px$/, '') || '16')
         }}
-        onInput={setFontSizeInput}
+        onInput={(value) => {
+          setFontSizeInput(value)
+          const next = Number(value)
+          if (Number.isFinite(next) && next > 0) applyFontSize(`${next}px`)
+        }}
+        onInputFocus={() => { editingStyle.current = true }}
         onCommit={commitFontSizeInput}
       />
       <StyleGroup
@@ -408,13 +434,18 @@ function Toolbar() {
         value={spacing}
         custom={customSpacing}
         input={spacingInput}
-        onPick={(value) => { setCustomSpacing(false); applySpacing(value) }}
+        onPick={(value) => { editingStyle.current = false; setCustomSpacing(false); applySpacing(value) }}
         onCustom={() => {
           rememberSelection()
           setCustomSpacing(true)
           setSpacingInput(spacing.replace(/px$/, '') || '0')
         }}
-        onInput={setSpacingInput}
+        onInput={(value) => {
+          setSpacingInput(value)
+          const next = Number(value)
+          if (Number.isFinite(next) && next >= 0) applySpacing(next === 0 ? null : `${next}px`)
+        }}
+        onInputFocus={() => { editingStyle.current = true }}
         onCommit={commitSpacingInput}
       />
       <StyleGroup
@@ -423,13 +454,18 @@ function Toolbar() {
         value={lineHeight}
         custom={customLineHeight}
         input={lineHeightInput}
-        onPick={(value) => { setCustomLineHeight(false); applyLineHeight(value) }}
+        onPick={(value) => { editingStyle.current = false; setCustomLineHeight(false); applyLineHeight(value) }}
         onCustom={() => {
           rememberSelection()
           setCustomLineHeight(true)
           setLineHeightInput(lineHeight.replace(/px$/, '') || '1.8')
         }}
-        onInput={setLineHeightInput}
+        onInput={(value) => {
+          setLineHeightInput(value)
+          const next = Number(value)
+          if (Number.isFinite(next) && next > 0) applyLineHeight(String(next))
+        }}
+        onInputFocus={() => { editingStyle.current = true }}
         onCommit={commitLineHeightInput}
       />
       <button type="button" onClick={clearFormatting} title="清除格式">清除格式</button>
