@@ -25,6 +25,57 @@ import MediaModal from './MediaModal'
 import { normalizeHexColor } from './colorValue'
 
 const SPACING_PRESETS = ['0.5px', '1px', '2px']
+const FONT_SIZE_PRESETS = ['14px', '16px', '18px', '24px', '32px']
+const LINE_HEIGHT_PRESETS = ['1.4', '1.6', '1.8', '2']
+
+function StyleGroup({
+  label, presets, value, custom, input, onPick, onCustom, onInput, onCommit,
+}: {
+  label: string
+  presets: string[]
+  value: string
+  custom: boolean
+  input: string
+  onPick: (value: string | null) => void
+  onCustom: () => void
+  onInput: (value: string) => void
+  onCommit: () => void
+}) {
+  return (
+    <span className="rt-style-group">
+      <span className="rt-style-label">{label}</span>
+      <button type="button" className={!value ? 'is-active' : undefined} onClick={() => onPick(null)}>默认</button>
+      {presets.map((preset) => (
+        <button
+          key={preset}
+          type="button"
+          className={value === preset ? 'is-active' : undefined}
+          onClick={() => onPick(preset)}
+        >{preset.replace('px', '')}</button>
+      ))}
+      <button type="button" className={custom ? 'is-active' : undefined} onClick={onCustom}>自定义</button>
+      {custom ? (
+        <input
+          className="rt-style-input"
+          type="number"
+          min={0}
+          step={0.5}
+          value={input}
+          aria-label={`${label}自定义`}
+          onChange={(e) => onInput(e.target.value)}
+          onBlur={onCommit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              onCommit()
+              e.currentTarget.blur()
+            }
+          }}
+        />
+      ) : null}
+    </span>
+  )
+}
 
 function Toolbar() {
   const [editor] = useLexicalComposerContext()
@@ -35,6 +86,12 @@ function Toolbar() {
   const [spacing, setSpacing] = useState('')
   const [spacingInput, setSpacingInput] = useState('')
   const [customSpacing, setCustomSpacing] = useState(false)
+  const [fontSize, setFontSize] = useState('')
+  const [fontSizeInput, setFontSizeInput] = useState('')
+  const [customFontSize, setCustomFontSize] = useState(false)
+  const [lineHeight, setLineHeight] = useState('')
+  const [lineHeightInput, setLineHeightInput] = useState('')
+  const [customLineHeight, setCustomLineHeight] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
   const [linkNewTab, setLinkNewTab] = useState(false)
@@ -48,6 +105,9 @@ function Toolbar() {
         const bg = normalizeHexColor($getSelectionStyleValueForProperty(selection, 'background-color', ''))
         const rawSpacing = $getSelectionStyleValueForProperty(selection, 'letter-spacing', '')
         const normalizedSpacing = rawSpacing === 'normal' ? '' : rawSpacing
+        const rawFontSize = $getSelectionStyleValueForProperty(selection, 'font-size', '')
+        const rawLineHeight = $getSelectionStyleValueForProperty(selection, 'line-height', '')
+        const normalizedLineHeight = rawLineHeight === 'normal' ? '' : rawLineHeight
         setColor(value)
         setColorText(value)
         setHighlight(bg)
@@ -57,6 +117,20 @@ function Toolbar() {
           setSpacingInput(normalizedSpacing.replace(/px$/, ''))
         } else {
           setCustomSpacing(false)
+        }
+        setFontSize(rawFontSize)
+        if (rawFontSize && !FONT_SIZE_PRESETS.includes(rawFontSize)) {
+          setCustomFontSize(true)
+          setFontSizeInput(rawFontSize.replace(/px$/, ''))
+        } else {
+          setCustomFontSize(false)
+        }
+        setLineHeight(normalizedLineHeight)
+        if (normalizedLineHeight && !LINE_HEIGHT_PRESETS.includes(normalizedLineHeight)) {
+          setCustomLineHeight(true)
+          setLineHeightInput(normalizedLineHeight.replace(/px$/, ''))
+        } else {
+          setCustomLineHeight(false)
         }
       })
     }
@@ -68,7 +142,7 @@ function Toolbar() {
     editor.dispatchCommand(FORMAT_TEXT_COMMAND, value)
   }
 
-  const block = (type: 'paragraph' | 'h2' | 'h3' | 'h4') => {
+  const block = (type: 'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5') => {
     editor.update(() => {
       const selection = $getSelection()
       if (!$isRangeSelection(selection)) return
@@ -134,16 +208,6 @@ function Toolbar() {
     setSpacing(value || '')
   }
 
-  const onSpacingSelect = (value: string) => {
-    if (value === 'custom') {
-      setCustomSpacing(true)
-      setSpacingInput(spacing.replace(/px$/, '') || '0')
-      return
-    }
-    setCustomSpacing(false)
-    applySpacing(value || null)
-  }
-
   const commitSpacingInput = () => {
     const next = Number(spacingInput)
     if (!Number.isFinite(next) || next < 0) {
@@ -154,12 +218,44 @@ function Toolbar() {
     setCustomSpacing(false)
   }
 
+  const applyFontSize = (value: string | null) => {
+    applyStyle({ 'font-size': value })
+    setFontSize(value || '')
+  }
+
+  const commitFontSizeInput = () => {
+    const next = Number(fontSizeInput)
+    if (!Number.isFinite(next) || next <= 0) {
+      setFontSizeInput(fontSize.replace(/px$/, ''))
+      return
+    }
+    applyFontSize(`${next}px`)
+    setCustomFontSize(false)
+  }
+
+  const applyLineHeight = (value: string | null) => {
+    applyStyle({ 'line-height': value })
+    setLineHeight(value || '')
+  }
+
+  const commitLineHeightInput = () => {
+    const next = Number(lineHeightInput)
+    if (!Number.isFinite(next) || next <= 0) {
+      setLineHeightInput(lineHeight.replace(/px$/, ''))
+      return
+    }
+    applyLineHeight(String(next))
+    setCustomLineHeight(false)
+  }
+
   const clearFormatting = () => {
     editor.update(() => {
       const selection = $getSelection()
       if (!$isRangeSelection(selection)) return
       selection.setFormat(0)
-      $patchStyleText(selection, { color: null, 'background-color': null, 'letter-spacing': null })
+      $patchStyleText(selection, {
+        color: null, 'background-color': null, 'letter-spacing': null, 'font-size': null, 'line-height': null,
+      })
     })
   }
 
@@ -199,8 +295,6 @@ function Toolbar() {
     editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
     setLinkOpen(false)
   }
-
-  const spacingValue = customSpacing ? 'custom' : (SPACING_PRESETS.includes(spacing) ? spacing : '')
 
   return (
     <>
@@ -256,41 +350,56 @@ function Toolbar() {
       {highlight ? (
         <button type="button" onClick={() => { setHighlight(''); applyHighlight(null) }} title="清除高亮">清除高亮</button>
       ) : null}
-      <label className="rt-spacing" title="字间距">
-        <span>字距</span>
-        <select value={spacingValue} onChange={(e) => onSpacingSelect(e.target.value)}>
-          <option value="">默认</option>
-          <option value="0.5px">0.5px</option>
-          <option value="1px">1px</option>
-          <option value="2px">2px</option>
-          <option value="custom">自定义</option>
-        </select>
-        {customSpacing ? (
-          <input
-            className="rt-spacing-input"
-            type="number"
-            min={0}
-            max={20}
-            step={0.5}
-            value={spacingInput}
-            aria-label="自定义字间距(px)"
-            onChange={(e) => setSpacingInput(e.target.value)}
-            onBlur={commitSpacingInput}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                commitSpacingInput()
-                e.currentTarget.blur()
-              }
-            }}
-          />
-        ) : null}
-      </label>
+      <span className="rt-divider" />
+      <StyleGroup
+        label="字号"
+        presets={FONT_SIZE_PRESETS}
+        value={fontSize}
+        custom={customFontSize}
+        input={fontSizeInput}
+        onPick={(value) => { setCustomFontSize(false); applyFontSize(value) }}
+        onCustom={() => {
+          setCustomFontSize(true)
+          setFontSizeInput(fontSize.replace(/px$/, '') || '16')
+        }}
+        onInput={setFontSizeInput}
+        onCommit={commitFontSizeInput}
+      />
+      <StyleGroup
+        label="字距"
+        presets={SPACING_PRESETS}
+        value={spacing}
+        custom={customSpacing}
+        input={spacingInput}
+        onPick={(value) => { setCustomSpacing(false); applySpacing(value) }}
+        onCustom={() => {
+          setCustomSpacing(true)
+          setSpacingInput(spacing.replace(/px$/, '') || '0')
+        }}
+        onInput={setSpacingInput}
+        onCommit={commitSpacingInput}
+      />
+      <StyleGroup
+        label="行距"
+        presets={LINE_HEIGHT_PRESETS}
+        value={lineHeight}
+        custom={customLineHeight}
+        input={lineHeightInput}
+        onPick={(value) => { setCustomLineHeight(false); applyLineHeight(value) }}
+        onCustom={() => {
+          setCustomLineHeight(true)
+          setLineHeightInput(lineHeight.replace(/px$/, '') || '1.8')
+        }}
+        onInput={setLineHeightInput}
+        onCommit={commitLineHeightInput}
+      />
       <button type="button" onClick={clearFormatting} title="清除格式">清除格式</button>
       <span className="rt-divider" />
+      <button type="button" onClick={() => block('h1')}>H1</button>
       <button type="button" onClick={() => block('h2')}>H2</button>
       <button type="button" onClick={() => block('h3')}>H3</button>
       <button type="button" onClick={() => block('h4')}>H4</button>
+      <button type="button" onClick={() => block('h5')}>H5</button>
       <button type="button" onClick={() => block('paragraph')}>正文</button>
       <button type="button" onClick={toggleQuote} title="引用">引用</button>
       <button type="button" onClick={horizontalRule} title="分割线">分割线</button>
@@ -411,7 +520,7 @@ function Editor({
     editorState: value && typeof value === 'object' ? JSON.stringify(value) : undefined,
     theme: {
       paragraph: 'rt-p',
-      heading: { h2: 'rt-h2', h3: 'rt-h3', h4: 'rt-h4' },
+      heading: { h1: 'rt-h1', h2: 'rt-h2', h3: 'rt-h3', h4: 'rt-h4', h5: 'rt-h5' },
       quote: 'rt-quote',
       hr: 'rt-hr',
       text: { bold: 'rt-bold', italic: 'rt-italic', underline: 'rt-underline', strikethrough: 'rt-strike', code: 'rt-inline-code', subscript: 'rt-sub', superscript: 'rt-sup' },

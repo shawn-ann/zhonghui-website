@@ -26,11 +26,16 @@ describe('RichTextControl inline mode', () => {
 
   it('exposes phase-1 formatting and block controls', () => {
     render(<RichTextControl inline label="正文" value={null} onChange={() => {}} />)
-    for (const title of ['删除线', '行内代码', '下标', '上标', '文字高亮', '字间距', '清除格式', '引用', '分割线', '两端对齐', '减少缩进', '增加缩进']) {
+    for (const title of ['删除线', '行内代码', '下标', '上标', '文字高亮', '清除格式', '引用', '分割线', '两端对齐', '减少缩进', '增加缩进']) {
       expect(document.querySelector(`[title="${title}"]`)).toBeTruthy()
     }
+    expect(document.querySelectorAll('.rt-style-group')).toHaveLength(3)
+    expect(document.body.textContent).toContain('字号')
+    expect(document.body.textContent).toContain('字距')
+    expect(document.body.textContent).toContain('行距')
     expect(document.querySelector('.rt-link-card')).toBeNull()
-    expect(document.body.textContent).toContain('H4')
+    expect(document.body.textContent).toContain('H1')
+    expect(document.body.textContent).toContain('H5')
     expect(document.body.textContent).toContain('链接')
   })
 
