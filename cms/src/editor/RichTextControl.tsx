@@ -18,6 +18,7 @@ import {
   UNDO_COMMAND, REDO_COMMAND,
 } from 'lexical'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@lexical/extension'
+import { $insertNodeToNearestRoot } from '@lexical/utils'
 import { ImageRowNode, $insertImageRow } from './ImageRowNode'
 import { ImageNode, $insertImage } from './ImageNode'
 import MediaModal from './MediaModal'
@@ -86,8 +87,7 @@ function Toolbar() {
 
   const horizontalRule = () => {
     editor.update(() => {
-      const selection = $getSelection()
-      if ($isRangeSelection(selection)) selection.insertNodes([$createHorizontalRuleNode()])
+      $insertNodeToNearestRoot($createHorizontalRuleNode())
     })
   }
 
