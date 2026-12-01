@@ -54,6 +54,8 @@ export function buildRelease(data: SiteData) {
   try {
     const files = generateSite(data)
     writeSite(files, outDir)
+    const favicon = path.join(cmsDir, 'public', 'favicon.jpg')
+    if (fs.existsSync(favicon)) fs.copyFileSync(favicon, path.join(outDir, 'favicon.jpg'))
     const mediaDir = path.join(cmsDir, 'media')
     copyMedia(collectMediaUrls(data), mediaDir, outDir)
 

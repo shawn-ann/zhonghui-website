@@ -14,6 +14,8 @@ describe('renderDocument', () => {
     expect(html).toContain('/assets/style.css')
     expect(html).toContain('/assets/swiper-bundle.min.js')
     expect(html).toContain('/assets/main.js')
+    expect(html).toContain('rel="icon"')
+    expect(html).toContain('/favicon.jpg')
     expect(html).toContain('<header')
     expect(html).toContain('<footer')
     expect(html).toContain('你好')
