@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { BLOCKS, isLayout, allowedChildTypes, blockSummary, makeDefaultBlock } from '../blocks'
+import { gridContent } from '../../blocks/gridContent'
 
 describe('component categories', () => {
   it('classifies layout vs content', () => {
@@ -12,14 +13,18 @@ describe('component categories', () => {
   })
   it('allowed children: section = layout blocks; grid = cards/text', () => {
     expect(allowedChildTypes('section')).toEqual(['heading', 'grid', 'gallery', 'banner', 'slider', 'richtext', 'infoList', 'entries', 'zigzag', 'steps', 'iconList', 'hscroll', 'stack'])
-    expect(allowedChildTypes('grid')).toEqual(['heading', 'image', 'imageText', 'iconCard', 'stack', 'steps'])
+    expect(allowedChildTypes('grid')).toEqual(['heading', 'richtext', 'image', 'imageText', 'iconCard', 'stack', 'steps'])
     expect(allowedChildTypes('grid', 'rows')).toEqual(['gridRow'])
     expect(allowedChildTypes('gridRow')).toEqual(['gridCell'])
-    expect(allowedChildTypes('gridCell')).toEqual(['heading', 'image', 'imageText', 'iconCard', 'stack', 'steps'])
+    expect(allowedChildTypes('gridCell')).toEqual(['heading', 'richtext', 'image', 'imageText', 'iconCard', 'stack', 'steps'])
     expect(allowedChildTypes('hscroll')).toEqual(['imageText'])
     expect(allowedChildTypes('stack')).toEqual(['heading', 'image', 'imageText', 'iconCard', 'gallery', 'richtext'])
     expect(allowedChildTypes('image')).toEqual([])
   })
+  it('allows richtext in grid and grid cell configs', () => {
+    expect(gridContent.map((block) => block.slug)).toContain('richtext')
+  })
+
   it('summary for text/heading', () => {
     expect(blockSummary({ type: 'heading', title: '项目一览' } as any)).toBe('项目一览')
     expect(blockSummary({ type: 'grid', columns: 3 } as any)).toContain('3')

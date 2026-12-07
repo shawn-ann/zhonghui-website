@@ -71,7 +71,7 @@ infoList, entries, zigzag, steps, iconList, hscroll, stack
 允许的子组件：
 
 ```text
-heading, image, imageText, iconCard, stack, steps
+heading, richtext, image, imageText, iconCard, stack, steps
 ```
 
 按行布局时子组件为 `gridRow`，`gridRow` 内为 `gridCell`。
@@ -81,7 +81,7 @@ heading, image, imageText, iconCard, stack, steps
 - `columnRatio` 使用正整数比例，段数必须等于列数，如 `1:1`、`1:2:1`；默认按列数生成等宽比例。
 - `alignItems`：`stretch`（默认）/ `start` / `center` / `end`。
 - `padding`：内容内边距(px)，用于给带背景的网格（色带）留白；背景覆盖整个 1152 内容宽度。
-- 网格单元格内的视觉卡片由子组件自己负责，网格不设置卡片高度。
+- 网格单元格由 CSS Grid 拉伸到同一行最高；纵向容器、图标卡片、图文卡片等卡片类组件会填满单元格高度，文字内容较少的卡片底部留白，不再高低不齐。
 - 移动端（`max-width: 900px`）网格一律强制单列；`columnRatio` 只用于桌面端，不要把移动端列宽写死在内联样式中。
 
 #### 流式（`layout: flow`）

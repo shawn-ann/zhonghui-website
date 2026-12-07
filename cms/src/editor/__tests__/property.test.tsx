@@ -70,7 +70,7 @@ describe('PropertyPanel', () => {
       expect(screen.getByTitle(`添加${label}`)).toBeTruthy()
     }
     expect(screen.queryByTitle('添加文本')).toBeNull()
-    expect(screen.queryByTitle('添加富文本')).toBeNull()
+    expect(screen.getByTitle('添加富文本')).toBeTruthy()
     expect(screen.queryByTitle('添加图集')).toBeNull()
   })
 })

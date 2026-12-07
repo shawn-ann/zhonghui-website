@@ -219,7 +219,7 @@ export const LAYOUT_TYPES = ['section', 'grid', 'gridRow', 'gridCell', 'hscroll'
 /** 分栏：版面级内容。 */
 export const SECTION_CHILD_TYPES: Block['type'][] = ['heading', 'grid', 'gallery', 'banner', 'slider', 'richtext', 'infoList', 'entries', 'zigzag', 'steps', 'iconList', 'hscroll', 'stack']
 /** 网格：卡片/文本级内容。 */
-export const GRID_CHILD_TYPES: Block['type'][] = ['heading', 'image', 'imageText', 'iconCard', 'stack', 'steps']
+export const GRID_CHILD_TYPES: Block['type'][] = ['heading', 'richtext', 'image', 'imageText', 'iconCard', 'stack', 'steps']
 
 export function isLayout(type: Block['type']): boolean {
   return (LAYOUT_TYPES as readonly string[]).includes(type)

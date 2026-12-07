@@ -79,6 +79,14 @@ describe('content component extensions', () => {
     expect(html).toContain('object-fit:cover')
   })
 
+  it('renders richtext directly inside a grid cell', () => {
+    const grid: GridBlock = {
+      type: 'grid', _id: 'g-richtext', columns: 1,
+      children: [{ type: 'richtext', html: '<p>Grid 富文本</p>' }],
+    }
+    expect(render(grid)).toContain('Grid 富文本')
+  })
+
   it('renders image text subtitle and ratio', () => {
     const b: ImageTextBlock = {
       type: 'imageText',
