@@ -299,11 +299,11 @@ describe('mapBlock', () => {
     const gapped = mapBlock({ blockType: 'section', contentGap: 32 }, resolve) as any
     expect(gapped.contentGap).toBe(32)
   })
-  it('keeps zero and invalid numeric section values so the editor can fix them', () => {
+  it('keeps zero and normalizes negative numeric section values to zero', () => {
     const zero = mapBlock({ blockType: 'section', paddingCustom: 0, contentGap: 0, bgHeight: 0 }, resolve) as any
     expect(zero).toMatchObject({ paddingCustom: 0, contentGap: 0, bgHeight: 0 })
     const negative = mapBlock({ blockType: 'section', paddingCustom: -23 }, resolve) as any
-    expect(negative).toMatchObject({ paddingCustom: -23 })
+    expect(negative).toMatchObject({ paddingCustom: 0 })
   })
 
   it('ignores legacy per-side section padding fields', () => {

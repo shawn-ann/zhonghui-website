@@ -39,6 +39,12 @@ function optionalNumber(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
+/** 负数对间距/高度没有意义，加载时归零，避免非法旧数据卡住发布。 */
+function nonNegativeNumber(value: unknown): number | undefined {
+  const parsed = optionalNumber(value)
+  return parsed === undefined ? undefined : Math.max(0, parsed)
+}
+
 export function mapBlock(raw: Record<string, any>, resolveMedia: MediaResolver, routes?: PageRoutes, caseRoutes?: PageRoutes): Block | null {
   const bg = raw.bg || undefined
   const alt = !!raw.alt
@@ -64,10 +70,10 @@ export function mapBlock(raw: Record<string, any>, resolveMedia: MediaResolver, 
         bgImage: raw.bgImage || undefined,
         bgColor: raw.bgColor || undefined,
         bgGradient: raw.bgGradient || undefined,
-        bgHeight: optionalNumber(raw.bgHeight),
+        bgHeight: nonNegativeNumber(raw.bgHeight),
         paddingY: raw.paddingY || 'md',
-        paddingCustom: optionalNumber(raw.paddingCustom),
-        contentGap: optionalNumber(raw.contentGap),
+        paddingCustom: nonNegativeNumber(raw.paddingCustom),
+        contentGap: nonNegativeNumber(raw.contentGap),
         children,
       }
     }
@@ -144,7 +150,7 @@ export function mapBlock(raw: Record<string, any>, resolveMedia: MediaResolver, 
         alignItems: ['stretch', 'start', 'center', 'end'].includes(raw.alignItems) ? raw.alignItems : 'stretch',
         bgImage: raw.bgImage || undefined,
         bgColor: raw.bgColor || undefined,
-        padding: optionalNumber(raw.padding),
+        padding: nonNegativeNumber(raw.padding),
         children,
       }
     }
