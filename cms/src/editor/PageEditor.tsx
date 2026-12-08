@@ -13,6 +13,7 @@ import {
   blockChildren, withChildren, childPath, moveChild,
 } from './state'
 import { editorToPayloadBlocks } from './map'
+import { validateEditorDoc } from './validate'
 import type { EditorDoc, Block } from './types'
 import type { SiteConfig } from '../render/types'
 import { clampColumns, normalizeColumnRatio } from '../render/columnRatio'
@@ -114,15 +115,18 @@ export default function PageEditor({ id }: { id: number | string }) {
   }, [pollBuild])
 
   const persist = useCallback(
-    (d: EditorDoc, version?: number) =>
-      savePage(id, {
+    (d: EditorDoc, version?: number) => {
+      const invalid = validateEditorDoc(d)
+      if (invalid) return Promise.reject(new Error(invalid))
+      return savePage(id, {
         title: d.title,
         route: d.route,
         blocks: editorToPayloadBlocks(d.blocks, urlToId.current),
       }).then(() => {
         previewChannel.current?.postMessage({ type: 'page-saved', id })
         if (version === undefined || version === editVersion.current) setDirty(false)
-      }),
+      })
+    },
     [id],
   )
 
@@ -203,6 +207,11 @@ export default function PageEditor({ id }: { id: number | string }) {
   const publishNow = () => {
     if (publishing || build?.status === 'building' || savingRef.current || restoringRef.current) return
     if (dirty && !window.confirm('有未保存的修改，发布将同时保存并发布当前内容，是否继续？')) return
+    const invalid = validateEditorDoc(doc)
+    if (invalid) {
+      notify('error', invalid)
+      return
+    }
     const version = editVersion.current
     setPublishing(true)
     publishPage(id, {

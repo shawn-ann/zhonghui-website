@@ -128,6 +128,18 @@ describe('PageEditor explicit save', () => {
     expect(screen.getByText(/未保存/)).toBeTruthy()
   })
 
+  it('blocks publishing when a spacing field is negative', async () => {
+    const invalid = {
+      ...doc,
+      blocks: [{ type: 'section' as const, _id: 's6', paddingY: 'lg', paddingCustom: -23, children: [] }],
+    }
+    vi.mocked(api.getPage).mockResolvedValue(invalid as any)
+    render(<PageEditor id={1} />)
+    fireEvent.click(await screen.findByText('发布'))
+    await waitFor(() => expect(screen.getByText(/自定义上下内边距.*不能小于 0.*-23/)).toBeTruthy())
+    expect(api.publishPage).not.toHaveBeenCalled()
+  })
+
   it('keeps dirty when editing during an in-flight save', async () => {
     let resolveSave: () => void = () => {}
     vi.mocked(api.savePage).mockImplementation(

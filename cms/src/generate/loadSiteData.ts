@@ -33,6 +33,12 @@ function resolveBlockLink(raw: Record<string, any>, routes?: PageRoutes, caseRou
   return { link, linkType, internalPageId, internalRoute, externalUrl, caseItemId, caseRoute }
 }
 
+function optionalNumber(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : undefined
+}
+
 export function mapBlock(raw: Record<string, any>, resolveMedia: MediaResolver, routes?: PageRoutes, caseRoutes?: PageRoutes): Block | null {
   const bg = raw.bg || undefined
   const alt = !!raw.alt
@@ -58,10 +64,10 @@ export function mapBlock(raw: Record<string, any>, resolveMedia: MediaResolver, 
         bgImage: raw.bgImage || undefined,
         bgColor: raw.bgColor || undefined,
         bgGradient: raw.bgGradient || undefined,
-        bgHeight: raw.bgHeight > 0 ? Number(raw.bgHeight) : undefined,
+        bgHeight: optionalNumber(raw.bgHeight),
         paddingY: raw.paddingY || 'md',
-        paddingCustom: raw.paddingCustom > 0 ? Number(raw.paddingCustom) : undefined,
-        contentGap: raw.contentGap > 0 ? Number(raw.contentGap) : undefined,
+        paddingCustom: optionalNumber(raw.paddingCustom),
+        contentGap: optionalNumber(raw.contentGap),
         children,
       }
     }
@@ -138,7 +144,7 @@ export function mapBlock(raw: Record<string, any>, resolveMedia: MediaResolver, 
         alignItems: ['stretch', 'start', 'center', 'end'].includes(raw.alignItems) ? raw.alignItems : 'stretch',
         bgImage: raw.bgImage || undefined,
         bgColor: raw.bgColor || undefined,
-        padding: raw.padding ? Math.max(0, Math.trunc(Number(raw.padding))) : undefined,
+        padding: optionalNumber(raw.padding),
         children,
       }
     }
