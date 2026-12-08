@@ -30,10 +30,25 @@ function styleFromCss(style?: string): React.CSSProperties | undefined {
   return Object.keys(out).length ? (out as React.CSSProperties) : undefined
 }
 
+function lineHeightOf(node: LexicalNode): string | undefined {
+  if (node.style) {
+    const match = /(?:^|;)\s*line-height\s*:\s*([^;]+)/i.exec(node.style)
+    if (match) return match[1].trim()
+  }
+  for (const child of node.children || []) {
+    const value = lineHeightOf(child)
+    if (value) return value
+  }
+  return undefined
+}
+
 function elementStyle(node: LexicalNode): React.CSSProperties | undefined {
+  const style: React.CSSProperties = {}
   const align = typeof node.format === 'string' ? node.format : ''
-  if (!align || align === 'left') return undefined
-  return { textAlign: align as React.CSSProperties['textAlign'] }
+  if (align && align !== 'left') style.textAlign = align as React.CSSProperties['textAlign']
+  const lineHeight = lineHeightOf(node)
+  if (lineHeight) style.lineHeight = lineHeight
+  return Object.keys(style).length ? style : undefined
 }
 
 function text(node: LexicalNode, key: string): ReactNode {
@@ -59,16 +74,18 @@ function renderNode(node: LexicalNode, key: string): ReactNode {
       return text(node, key)
     case 'linebreak':
       return <br key={key} />
-    case 'paragraph':
-      return <p key={key} style={elementStyle(node)}>{children(node, key)}</p>
+    case 'paragraph': {
+      const content = children(node, key)
+      return <p key={key} style={elementStyle(node)}>{content.length ? content : <br />}</p>
+    }
     case 'heading':
       return React.createElement(node.tag || 'h2', { key, style: elementStyle(node) }, children(node, key))
     case 'list':
-      return React.createElement(node.listType === 'number' ? 'ol' : 'ul', { key }, children(node, key))
+      return React.createElement(node.listType === 'number' ? 'ol' : 'ul', { key, style: elementStyle(node) }, children(node, key))
     case 'listitem':
-      return <li key={key}>{children(node, key)}</li>
+      return <li key={key} style={elementStyle(node)}>{children(node, key)}</li>
     case 'quote':
-      return <blockquote key={key}>{children(node, key)}</blockquote>
+      return <blockquote key={key} style={elementStyle(node)}>{children(node, key)}</blockquote>
     case 'link':
     case 'autolink':
       return <a key={key} href={node.url || '#'}>{children(node, key)}</a>
